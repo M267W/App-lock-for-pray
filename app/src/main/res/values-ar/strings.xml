@@ -1,0 +1,112 @@
+<resources>
+    <string name="app_name">قفل الصلاة</string>
+    <string name="accessibility_service_label">حاجز تطبيقات قفل الصلاة</string>
+    <string name="accessibility_service_description">يكتشف فتح أحد التطبيقات المحظورة وقت الصلاة لعرض شاشة تأكيد الصلاة. لا يتم حظر الهاتف أو الإعدادات أو تطبيقات الطوارئ أبداً.</string>
+
+    <string name="nav_prayers">الصلوات</string>
+    <string name="nav_apps">التطبيقات</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <string name="overlay_swear_prompt">أقسم أنك صليت</string>
+    <string name="overlay_swear_button">أقسم أنني صليت</string>
+
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+
+    <string name="status_blocking_active">التطبيقات محظورة</string>
+    <string name="status_waiting_prayer">بانتظار: %1$s</string>
+    <string name="status_all_clear">التطبيقات متاحة</string>
+    <string name="status_next_prayer">الصلاة القادمة</string>
+    <string name="status_done">تمت</string>
+    <string name="status_upcoming">قادمة</string>
+    <string name="status_pending">بانتظار التأكيد</string>
+    <string name="status_confirm_now">تأكيد الصلاة</string>
+    <string name="status_apps_blocked_count">تم اختيار %1$d تطبيقات</string>
+    <string name="status_no_apps_selected">لم يتم اختيار تطبيقات بعد</string>
+    <string name="status_location_needed">حدد موقعك لحساب أوقات الصلاة</string>
+    <string name="status_refresh_location">تحديث الموقع</string>
+    <string name="status_setup_incomplete">أكمل منح الأذونات ليعمل الحظر بشكل موثوق.</string>
+    <string name="status_open_setup">فتح الإعداد</string>
+    <string name="today_prayers_title">صلوات اليوم</string>
+    <string name="recent_history_title">آخر التأكيدات</string>
+    <string name="in_time_prefix">بعد %1$s</string>
+    <string name="blocked_since">بدأت الساعة %1$s</string>
+    <string name="confirmed_at">تم التأكيد %1$s</string>
+    <string name="no_history_yet">ستظهر الصلوات المؤكدة هنا.</string>
+    <string name="no_sound_note">وضع صامت فقط — بدون أذان أو صوت.</string>
+
+    <string name="apps_title">التطبيقات المحظورة</string>
+    <string name="apps_subtitle">تبقى التطبيقات المحددة مقفلة من دخول وقت الصلاة حتى تؤكد أداءها.</string>
+    <string name="apps_search_hint">ابحث في التطبيقات المثبتة…</string>
+    <string name="apps_safe_notice">الهاتف والإعدادات وتطبيقات الطوارئ محمية ولا تُحظر أبداً.</string>
+    <string name="apps_empty_title">لا توجد تطبيقات مطابقة</string>
+    <string name="apps_empty_subtitle">جرب كلمة بحث أخرى.</string>
+    <string name="apps_select_count">%1$d محظور</string>
+    <string name="apps_clear_selection">إلغاء الكل</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_calculation_title">طريقة الحساب</string>
+    <string name="settings_asr_title">مذهب صلاة العصر</string>
+    <string name="asr_shafi">الجمهور (الشافعي، المالكي، الحنبلي)</string>
+    <string name="asr_hanafi">الحنفي</string>
+    <string name="settings_language_title">اللغة</string>
+    <string name="language_system">لغة الهاتف</string>
+    <string name="settings_location_title">الموقع الجغرافي</string>
+    <string name="settings_coordinates">الإحداثيات: %1$.4f, %2$.4f</string>
+    <string name="settings_timezone">المنطقة الزمنية: %1$s</string>
+    <string name="settings_manual_location">إدخال الإحداثيات يدوياً</string>
+    <string name="settings_latitude">خط العرض</string>
+    <string name="settings_longitude">خط الطول</string>
+    <string name="settings_save">حفظ</string>
+    <string name="settings_cancel">إلغاء</string>
+    <string name="settings_permissions_title">الأذونات والحماية</string>
+    <string name="settings_preview_overlay">معاينة شاشة الحظر</string>
+    <string name="settings_preview_overlay_desc">اختبار مظهر الشاشة دون قفل التطبيقات</string>
+    <string name="settings_rerun_setup">دليل إعداد الأذونات</string>
+
+    <string name="method_mwl">رابطة العالم الإسلامي</string>
+    <string name="method_isna">الجمعية الإسلامية لأمريكا الشمالية</string>
+    <string name="method_egypt">الهيئة المصرية العامة للمساحة</string>
+    <string name="method_umm_al_qura">أم القرى (مكة)</string>
+    <string name="method_karachi">جامعة كراتشي</string>
+    <string name="method_dubai">دبي</string>
+    <string name="method_moonsighting">لجنة رؤية الهلال</string>
+    <string name="method_singapore">سنغافورة</string>
+    <string name="method_turkey">رئاسة الشؤون الدينية (تركيا)</string>
+    <string name="method_tehran">طهران</string>
+    <string name="method_kuwait">الكويت</string>
+    <string name="method_qatar">قطر</string>
+
+    <string name="setup_title">إعداد قفل الصلاة</string>
+    <string name="setup_subtitle">امنح الأذونات التالية ليتم حظر التطبيقات المحددة بصمت حتى تؤكد كل صلاة.</string>
+    <string name="setup_step_location_title">موقع GPS</string>
+    <string name="setup_step_location_desc">لحساب أوقات الصلوات الخمس بدون إنترنت وفق موقعك ومنطقتك الزمنية.</string>
+    <string name="setup_step_overlay_title">العرض فوق التطبيقات الأخرى</string>
+    <string name="setup_step_overlay_desc">يتيح عرض شاشة تأكيد الصلاة بملء الشاشة فوق أي تطبيق محظور.</string>
+    <string name="setup_step_accessibility_title">خدمة إمكانية الوصول</string>
+    <string name="setup_step_accessibility_desc">تكتشف عند فتح تطبيق محظور. الهاتف والإعدادات وتطبيقات الطوارئ مستثناة دائماً.</string>
+    <string name="setup_step_notifications_title">إشعار حالة صامت</string>
+    <string name="setup_step_notifications_desc">يبقي التطبيق نشطاً في الخلفية وبعد إعادة تشغيل الهاتف بدون أي صوت أو أذان.</string>
+    <string name="setup_step_battery_title">العمل المستمر في الخلفية</string>
+    <string name="setup_step_battery_desc">يستثني التطبيق من قيود البطارية ليواصل العمل بعد السكون أو إعادة التشغيل.</string>
+    <string name="setup_grant_button">منح</string>
+    <string name="setup_open_settings">فتح</string>
+    <string name="setup_granted">ممنوح</string>
+    <string name="setup_optional">مُوصى به</string>
+    <string name="setup_continue">ابدأ استخدام قفل الصلاة</string>
+    <string name="setup_skip_for_now">المتابعة على أي حال</string>
+    <string name="setup_safety_footer">الهاتف والإعدادات وتطبيقات الطوارئ لا تُحظر أبداً.</string>
+
+    <string name="notif_channel_name">مراقبة الصلاة (صامت)</string>
+    <string name="notif_channel_desc">إشعار حالة صامت لإبقاء قفل الصلاة نشطاً دون إنترنت.</string>
+    <string name="notif_title_monitoring">قفل الصلاة نشط</string>
+    <string name="notif_text_next">القادمة: %1$s الساعة %2$s</string>
+    <string name="notif_title_blocking">بانتظار تأكيد صلاة %1$s</string>
+    <string name="notif_text_blocking">تبقى التطبيقات المحددة محظورة حتى تؤكد أنك صليت.</string>
+    <string name="notif_text_no_location">افتح قفل الصلاة لتحديد موقع GPS.</string>
+    <string name="error_invalid_coords">أدخل خط عرض (-90 إلى 90) وخط طول (-180 إلى 180) صحيحين.</string>
+</resources>

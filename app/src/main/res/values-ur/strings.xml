@@ -1,0 +1,112 @@
+<resources>
+    <string name="app_name">صلاۃ لاک</string>
+    <string name="accessibility_service_label">صلاۃ لاک ایپ بلاکر</string>
+    <string name="accessibility_service_description">نماز کے وقت منتخب ایپس کھلنے کا پتہ لگاتا ہے تاکہ تصدیقی اسکرین دکھائی جا سکے۔ فون، سیٹنگز اور ایمرجنسی ایپس کبھی بلاک نہیں ہوتیں۔</string>
+
+    <string name="nav_prayers">نمازیں</string>
+    <string name="nav_apps">ایپس</string>
+    <string name="nav_settings">سیٹنگز</string>
+
+    <string name="overlay_swear_prompt">قسم کھائیں کہ آپ نے نماز پڑھ لی</string>
+    <string name="overlay_swear_button">میں قسم کھاتا ہوں میں نے نماز پڑھ لی</string>
+
+    <string name="prayer_fajr">فجر</string>
+    <string name="prayer_sunrise">طلوع آفتاب</string>
+    <string name="prayer_dhuhr">ظہر</string>
+    <string name="prayer_asr">عصر</string>
+    <string name="prayer_maghrib">مغرب</string>
+    <string name="prayer_isha">عشاء</string>
+
+    <string name="status_blocking_active">ایپس بلاک ہیں</string>
+    <string name="status_waiting_prayer">باقی: %1$s</string>
+    <string name="status_all_clear">ایپس کھلی ہیں</string>
+    <string name="status_next_prayer">اگلی نماز</string>
+    <string name="status_done">مکمل</string>
+    <string name="status_upcoming">آنے والی</string>
+    <string name="status_pending">زیر التواء</string>
+    <string name="status_confirm_now">نماز کی تصدیق کریں</string>
+    <string name="status_apps_blocked_count">%1$d ایپس منتخب</string>
+    <string name="status_no_apps_selected">ابھی کوئی ایپ منتخب نہیں</string>
+    <string name="status_location_needed">نماز کے اوقات کے لیے مقام مقرر کریں</string>
+    <string name="status_refresh_location">GPS تازہ کریں</string>
+    <string name="status_setup_incomplete">مکمل تحفظ کے لیے تمام اجازتیں دیں۔</string>
+    <string name="status_open_setup">سیٹ اپ کھولیں</string>
+    <string name="today_prayers_title">آج کی نمازیں</string>
+    <string name="recent_history_title">حالیہ تصدیقات</string>
+    <string name="in_time_prefix">%1$s میں</string>
+    <string name="blocked_since">شروع %1$s</string>
+    <string name="confirmed_at">تصدیق %1$s</string>
+    <string name="no_history_yet">تصدیق شدہ نمازیں یہاں نظر آئیں گی۔</string>
+    <string name="no_sound_note">صرف خاموش موڈ — کوئی اذان یا آواز نہیں۔</string>
+
+    <string name="apps_title">بلاک شدہ ایپس</string>
+    <string name="apps_subtitle">منتخب ایپس نماز کا وقت شروع ہونے سے تصدیق تک بند رہتی ہیں۔</string>
+    <string name="apps_search_hint">ایپس تلاش کریں…</string>
+    <string name="apps_safe_notice">فون، سیٹنگز اور ایمرجنسی ایپس محفوظ ہیں اور کبھی بلاک نہیں ہوتیں۔</string>
+    <string name="apps_empty_title">کوئی ایپ نہیں ملی</string>
+    <string name="apps_empty_subtitle">کوئی اور لفظ تلاش کریں۔</string>
+    <string name="apps_select_count">%1$d بلاک</string>
+    <string name="apps_clear_selection">سب ہٹائیں</string>
+
+    <string name="settings_title">سیٹنگز</string>
+    <string name="settings_calculation_title">حساب کا طریقہ</string>
+    <string name="settings_asr_title">عصر کا فقہی طریقہ</string>
+    <string name="asr_shafi">معیاری (شافعی، مالکی، حنبلی)</string>
+    <string name="asr_hanafi">حنفی</string>
+    <string name="settings_language_title">زبان</string>
+    <string name="language_system">فون کی زبان استعمال کریں</string>
+    <string name="settings_location_title">مقام</string>
+    <string name="settings_coordinates">نقاط: %1$.4f, %2$.4f</string>
+    <string name="settings_timezone">ٹائم زون: %1$s</string>
+    <string name="settings_manual_location">مقام خود درج کریں</string>
+    <string name="settings_latitude">عرض بلد</string>
+    <string name="settings_longitude">طول بلد</string>
+    <string name="settings_save">محفوظ کریں</string>
+    <string name="settings_cancel">منسوخ</string>
+    <string name="settings_permissions_title">اجازتیں اور تحفظ</string>
+    <string name="settings_preview_overlay">بلاک اسکرین دیکھیں</string>
+    <string name="settings_preview_overlay_desc">ایپس بند کیے بغیر اسکرین چیک کریں</string>
+    <string name="settings_rerun_setup">اجازتوں کی رہنمائی</string>
+
+    <string name="method_mwl">رابطہ عالم اسلامی</string>
+    <string name="method_isna">ISNA (شمالی امریکہ)</string>
+    <string name="method_egypt">مصری جنرل اتھارٹی</string>
+    <string name="method_umm_al_qura">ام القریٰ (مکہ)</string>
+    <string name="method_karachi">جامعہ کراچی</string>
+    <string name="method_dubai">دبئی</string>
+    <string name="method_moonsighting">رویت ہلال کمیٹی</string>
+    <string name="method_singapore">سنگاپور</string>
+    <string name="method_turkey">دیانت (ترکی)</string>
+    <string name="method_tehran">تہران</string>
+    <string name="method_kuwait">کویت</string>
+    <string name="method_qatar">قطر</string>
+
+    <string name="setup_title">صلاۃ لاک سیٹ اپ</string>
+    <string name="setup_subtitle">ہر اجازت دیں تاکہ نماز کی تصدیق تک منتخب ایپس خاموشی سے بلاک رہیں۔</string>
+    <string name="setup_step_location_title">GPS مقام</string>
+    <string name="setup_step_location_desc">آف لائن پانچ نمازوں کے اوقات نکالنے کے لیے۔</string>
+    <string name="setup_step_overlay_title">دوسری ایپس کے اوپر دکھائیں</string>
+    <string name="setup_step_overlay_desc">بلاک شدہ ایپ کے اوپر مکمل تصدیقی اسکرین دکھانے کے لیے۔</string>
+    <string name="setup_step_accessibility_title">رسائی کی سہولت (Accessibility)</string>
+    <string name="setup_step_accessibility_desc">بلاک شدہ ایپ کھلنے کا پتہ لگاتا ہے۔ فون، سیٹنگز اور ایمرجنسی مستثنیٰ ہیں۔</string>
+    <string name="setup_step_notifications_title">خاموش اسٹیٹس نوٹیفکیشن</string>
+    <string name="setup_step_notifications_desc">ایپ بند ہونے یا فون ری اسٹارٹ ہونے پر بھی بغیر آواز کے فعال رکھتا ہے۔</string>
+    <string name="setup_step_battery_title">پس منظر میں فعال رکھیں</string>
+    <string name="setup_step_battery_desc">بیٹری پابندیوں سے استثنیٰ دیتا ہے تاکہ بلاکنگ نہ رکے۔</string>
+    <string name="setup_grant_button">اجازت دیں</string>
+    <string name="setup_open_settings">کھولیں</string>
+    <string name="setup_granted">منظور</string>
+    <string name="setup_optional">تجویز کردہ</string>
+    <string name="setup_continue">صلاۃ لاک شروع کریں</string>
+    <string name="setup_skip_for_now">پھر بھی آگے بڑھیں</string>
+    <string name="setup_safety_footer">فون، سیٹنگز اور ایمرجنسی ایپس کبھی بلاک نہیں ہوتیں۔</string>
+
+    <string name="notif_channel_name">نماز نگرانی (خاموش)</string>
+    <string name="notif_channel_desc">صلاۃ لاک کو آف لائن فعال رکھنے والی خاموش اطلاع۔</string>
+    <string name="notif_title_monitoring">صلاۃ لاک فعال ہے</string>
+    <string name="notif_text_next">اگلی: %1$s (%2$s)</string>
+    <string name="notif_title_blocking">%1$s کی تصدیق درکار ہے</string>
+    <string name="notif_text_blocking">تصدیق تک منتخب ایپس بند رہیں گی۔</string>
+    <string name="notif_text_no_location">مقام سیٹ کرنے کے لیے صلاۃ لاک کھولیں۔</string>
+    <string name="error_invalid_coords">درست عرض بلد (-90 سے 90) اور طول بلد (-180 سے 180) درج کریں۔</string>
+</resources>

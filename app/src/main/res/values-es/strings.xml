@@ -1,0 +1,112 @@
+<resources>
+    <string name="app_name">Salah Lock</string>
+    <string name="accessibility_service_label">Bloqueador Salah Lock</string>
+    <string name="accessibility_service_description">Detecta cuando se abre una aplicación bloqueada durante la hora de oración para mostrar la pantalla de confirmación. Teléfono, Ajustes y emergencias nunca se bloquean.</string>
+
+    <string name="nav_prayers">Oraciones</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <string name="overlay_swear_prompt">Jura que rezaste</string>
+    <string name="overlay_swear_button">Juro que recé</string>
+
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Amanecer</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+
+    <string name="status_blocking_active">Apps bloqueadas</string>
+    <string name="status_waiting_prayer">Pendiente: %1$s</string>
+    <string name="status_all_clear">Apps desbloqueadas</string>
+    <string name="status_next_prayer">Próxima oración</string>
+    <string name="status_done">Hecha</string>
+    <string name="status_upcoming">Próxima</string>
+    <string name="status_pending">Esperando</string>
+    <string name="status_confirm_now">Confirmar oración</string>
+    <string name="status_apps_blocked_count">%1$d apps seleccionadas</string>
+    <string name="status_no_apps_selected">Aún no hay apps seleccionadas</string>
+    <string name="status_location_needed">Configura tu ubicación para calcular las horas</string>
+    <string name="status_refresh_location">Actualizar GPS</string>
+    <string name="status_setup_incomplete">Concede los permisos para que el bloqueo sea fiable.</string>
+    <string name="status_open_setup">Abrir guía</string>
+    <string name="today_prayers_title">Oraciones de hoy</string>
+    <string name="recent_history_title">Confirmaciones recientes</string>
+    <string name="in_time_prefix">en %1$s</string>
+    <string name="blocked_since">Inició a las %1$s</string>
+    <string name="confirmed_at">Confirmada %1$s</string>
+    <string name="no_history_yet">Tus oraciones confirmadas aparecerán aquí.</string>
+    <string name="no_sound_note">Solo silencio — sin adhan ni sonidos.</string>
+
+    <string name="apps_title">Apps bloqueadas</string>
+    <string name="apps_subtitle">Las apps elegidas permanecen bloqueadas desde la hora de oración hasta que confirmes.</string>
+    <string name="apps_search_hint">Buscar apps instaladas…</string>
+    <string name="apps_safe_notice">Teléfono, Ajustes y emergencias están protegidos y nunca se bloquean.</string>
+    <string name="apps_empty_title">Sin resultados</string>
+    <string name="apps_empty_subtitle">Prueba otra búsqueda.</string>
+    <string name="apps_select_count">%1$d bloqueadas</string>
+    <string name="apps_clear_selection">Quitar todo</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_calculation_title">Método de cálculo</string>
+    <string name="settings_asr_title">Método jurídico de Asr</string>
+    <string name="asr_shafi">Estándar (Shafi\'i, Maliki, Hanbali)</string>
+    <string name="asr_hanafi">Hanafi</string>
+    <string name="settings_language_title">Idioma</string>
+    <string name="language_system">Seguir idioma del teléfono</string>
+    <string name="settings_location_title">Ubicación</string>
+    <string name="settings_coordinates">Coordenadas: %1$.4f, %2$.4f</string>
+    <string name="settings_timezone">Zona horaria: %1$s</string>
+    <string name="settings_manual_location">Introducir coordenadas</string>
+    <string name="settings_latitude">Latitud</string>
+    <string name="settings_longitude">Longitud</string>
+    <string name="settings_save">Guardar</string>
+    <string name="settings_cancel">Cancelar</string>
+    <string name="settings_permissions_title">Permisos y protección</string>
+    <string name="settings_preview_overlay">Vista previa de bloqueo</string>
+    <string name="settings_preview_overlay_desc">Prueba cómo se ve sin bloquear apps</string>
+    <string name="settings_rerun_setup">Guía de permisos</string>
+
+    <string name="method_mwl">Liga Mundial Musulmana</string>
+    <string name="method_isna">ISNA (Norteamérica)</string>
+    <string name="method_egypt">Autoridad General Egipcia</string>
+    <string name="method_umm_al_qura">Umm Al-Qura (La Meca)</string>
+    <string name="method_karachi">Universidad de Karachi</string>
+    <string name="method_dubai">Dubái</string>
+    <string name="method_moonsighting">Comité de Avistamiento Lunar</string>
+    <string name="method_singapore">Singapur</string>
+    <string name="method_turkey">Diyanet (Turquía)</string>
+    <string name="method_tehran">Teherán</string>
+    <string name="method_kuwait">Kuwait</string>
+    <string name="method_qatar">Catar</string>
+
+    <string name="setup_title">Configurar Salah Lock</string>
+    <string name="setup_subtitle">Concede cada permiso para bloquear en silencio las apps seleccionadas hasta confirmar cada oración.</string>
+    <string name="setup_step_location_title">Ubicación GPS</string>
+    <string name="setup_step_location_desc">Calcula las 5 oraciones sin conexión según tus coordenadas y zona horaria.</string>
+    <string name="setup_step_overlay_title">Mostrar sobre otras apps</string>
+    <string name="setup_step_overlay_desc">Muestra la pantalla completa de confirmación sobre cualquier app bloqueada.</string>
+    <string name="setup_step_accessibility_title">Servicio de Accesibilidad</string>
+    <string name="setup_step_accessibility_desc">Detecta cuando abres una app bloqueada. Teléfono, Ajustes y emergencias excluidos.</string>
+    <string name="setup_step_notifications_title">Notificación silenciosa</string>
+    <string name="setup_step_notifications_desc">Mantiene la supervisión activa tras cerrar la app o reiniciar, sin ningún sonido.</string>
+    <string name="setup_step_battery_title">Seguir ejecutándose en segundo plano</string>
+    <string name="setup_step_battery_desc">Evita restricciones de batería para sobrevivir al reposo y reinicios.</string>
+    <string name="setup_grant_button">Conceder</string>
+    <string name="setup_open_settings">Abrir</string>
+    <string name="setup_granted">Concedido</string>
+    <string name="setup_optional">Recomendado</string>
+    <string name="setup_continue">Usar Salah Lock</string>
+    <string name="setup_skip_for_now">Continuar de todos modos</string>
+    <string name="setup_safety_footer">Teléfono, Ajustes y emergencias nunca se bloquean.</string>
+
+    <string name="notif_channel_name">Supervisión de oración (Silenciosa)</string>
+    <string name="notif_channel_desc">Notificación silenciosa que mantiene Salah Lock activo sin conexión.</string>
+    <string name="notif_title_monitoring">Salah Lock activo</string>
+    <string name="notif_text_next">Siguiente: %1$s a las %2$s</string>
+    <string name="notif_title_blocking">Esperando confirmación de %1$s</string>
+    <string name="notif_text_blocking">Las apps elegidas siguen bloqueadas hasta que confirmes.</string>
+    <string name="notif_text_no_location">Abre Salah Lock para configurar el GPS.</string>
+    <string name="error_invalid_coords">Introduce una latitud (-90 a 90) y longitud (-180 a 180) válidas.</string>
+</resources>

@@ -1,0 +1,112 @@
+<resources>
+    <string name="app_name">Salah Lock</string>
+    <string name="accessibility_service_label">Pemblokir Aplikasi Salah Lock</string>
+    <string name="accessibility_service_description">Mendeteksi saat aplikasi yang diblokir dibuka pada waktu shalat agar Salah Lock dapat menampilkan layar konfirmasi. Telepon, Pengaturan, dan aplikasi darurat tidak pernah diblokir.</string>
+
+    <string name="nav_prayers">Shalat</string>
+    <string name="nav_apps">Aplikasi</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <string name="overlay_swear_prompt">Bersumpahlah bahwa kamu sudah shalat</string>
+    <string name="overlay_swear_button">Saya bersumpah saya sudah shalat</string>
+
+    <string name="prayer_fajr">Subuh</string>
+    <string name="prayer_sunrise">Terbit</string>
+    <string name="prayer_dhuhr">Dzuhur</string>
+    <string name="prayer_asr">Ashar</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isya</string>
+
+    <string name="status_blocking_active">Aplikasi Diblokir</string>
+    <string name="status_waiting_prayer">Menunggu: %1$s</string>
+    <string name="status_all_clear">Aplikasi Terbuka</string>
+    <string name="status_next_prayer">Shalat berikutnya</string>
+    <string name="status_done">Selesai</string>
+    <string name="status_upcoming">Berikutnya</string>
+    <string name="status_pending">Menunggu</string>
+    <string name="status_confirm_now">Konfirmasi Shalat</string>
+    <string name="status_apps_blocked_count">%1$d aplikasi dipilih</string>
+    <string name="status_no_apps_selected">Belum ada aplikasi dipilih</string>
+    <string name="status_location_needed">Atur lokasi untuk menghitung waktu shalat</string>
+    <string name="status_refresh_location">Perbarui GPS</string>
+    <string name="status_setup_incomplete">Lengkapi izin agar pemblokiran bekerja dengan baik.</string>
+    <string name="status_open_setup">Buka Panduan</string>
+    <string name="today_prayers_title">Shalat Hari Ini</string>
+    <string name="recent_history_title">Konfirmasi Terbaru</string>
+    <string name="in_time_prefix">dalam %1$s</string>
+    <string name="blocked_since">Mulai %1$s</string>
+    <string name="confirmed_at">Dikonfirmasi %1$s</string>
+    <string name="no_history_yet">Shalat yang sudah dikonfirmasi akan tampil di sini.</string>
+    <string name="no_sound_note">Hanya mode senyap — tanpa adzan atau suara.</string>
+
+    <string name="apps_title">Aplikasi Diblokir</string>
+    <string name="apps_subtitle">Aplikasi terpilih tetap terkunci sejak waktu shalat dimulai hingga kamu mengonfirmasi.</string>
+    <string name="apps_search_hint">Cari aplikasi terpasang…</string>
+    <string name="apps_safe_notice">Telepon, Pengaturan, dan aplikasi darurat selalu dilindungi dan tidak pernah diblokir.</string>
+    <string name="apps_empty_title">Tidak ada aplikasi cocok</string>
+    <string name="apps_empty_subtitle">Coba kata kunci lain.</string>
+    <string name="apps_select_count">%1$d diblokir</string>
+    <string name="apps_clear_selection">Hapus semua</string>
+
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_calculation_title">Metode Perhitungan</string>
+    <string name="settings_asr_title">Mazhab Ashar</string>
+    <string name="asr_shafi">Standar (Syafi\'i, Maliki, Hanbali)</string>
+    <string name="asr_hanafi">Hanafi</string>
+    <string name="settings_language_title">Bahasa</string>
+    <string name="language_system">Ikuti bahasa ponsel</string>
+    <string name="settings_location_title">Lokasi</string>
+    <string name="settings_coordinates">Koordinat: %1$.4f, %2$.4f</string>
+    <string name="settings_timezone">Zona waktu: %1$s</string>
+    <string name="settings_manual_location">Masukkan koordinat manual</string>
+    <string name="settings_latitude">Lintang</string>
+    <string name="settings_longitude">Bujur</string>
+    <string name="settings_save">Simpan</string>
+    <string name="settings_cancel">Batal</string>
+    <string name="settings_permissions_title">Izin &amp; Perlindungan</string>
+    <string name="settings_preview_overlay">Pratinjau layar blokir</string>
+    <string name="settings_preview_overlay_desc">Lihat tampilan tanpa mengunci aplikasi</string>
+    <string name="settings_rerun_setup">Panduan Izin</string>
+
+    <string name="method_mwl">Liga Muslim Dunia (MWL)</string>
+    <string name="method_isna">ISNA (Amerika Utara)</string>
+    <string name="method_egypt">Otoritas Umum Mesir</string>
+    <string name="method_umm_al_qura">Umm Al-Qura (Makkah)</string>
+    <string name="method_karachi">Universitas Karachi</string>
+    <string name="method_dubai">Dubai</string>
+    <string name="method_moonsighting">Komite Rukyatul Hilal</string>
+    <string name="method_singapore">Singapura</string>
+    <string name="method_turkey">Diyanet (Turki)</string>
+    <string name="method_tehran">Teheran</string>
+    <string name="method_kuwait">Kuwait</string>
+    <string name="method_qatar">Qatar</string>
+
+    <string name="setup_title">Siapkan Salah Lock</string>
+    <string name="setup_subtitle">Berikan izin di bawah agar aplikasi terpilih diblokir dengan tenang hingga kamu shalat.</string>
+    <string name="setup_step_location_title">Lokasi GPS</string>
+    <string name="setup_step_location_desc">Menghitung 5 waktu shalat secara offline dari koordinat dan zona waktumu.</string>
+    <string name="setup_step_overlay_title">Tampilkan di atas aplikasi lain</string>
+    <string name="setup_step_overlay_desc">Menampilkan layar konfirmasi shalat penuh di atas aplikasi yang diblokir.</string>
+    <string name="setup_step_accessibility_title">Layanan Aksesibilitas</string>
+    <string name="setup_step_accessibility_desc">Mendeteksi pembukaan aplikasi yang diblokir. Telepon, Pengaturan, dan darurat dikecualikan.</string>
+    <string name="setup_step_notifications_title">Notifikasi status senyap</string>
+    <string name="setup_step_notifications_desc">Menjaga pemantauan tetap aktif setelah aplikasi ditutup atau ponsel di-restart tanpa suara.</string>
+    <string name="setup_step_battery_title">Tetap berjalan di latar belakang</string>
+    <string name="setup_step_battery_desc">Menghindari pembatasan baterai agar pemblokiran bertahan saat ponsel tidur atau dimulai ulang.</string>
+    <string name="setup_grant_button">Izinkan</string>
+    <string name="setup_open_settings">Buka</string>
+    <string name="setup_granted">Diizinkan</string>
+    <string name="setup_optional">Disarankan</string>
+    <string name="setup_continue">Mulai Gunakan Salah Lock</string>
+    <string name="setup_skip_for_now">Lanjutkan saja</string>
+    <string name="setup_safety_footer">Telepon, Pengaturan, dan aplikasi darurat tidak pernah diblokir.</string>
+
+    <string name="notif_channel_name">Pemantauan Shalat (Senyap)</string>
+    <string name="notif_channel_desc">Notifikasi senyap untuk menjaga Salah Lock tetap aktif secara offline.</string>
+    <string name="notif_title_monitoring">Salah Lock aktif</string>
+    <string name="notif_text_next">Berikutnya: %1$s pukul %2$s</string>
+    <string name="notif_title_blocking">Menunggu konfirmasi %1$s</string>
+    <string name="notif_text_blocking">Aplikasi terpilih tetap diblokir hingga kamu mengonfirmasi shalat.</string>
+    <string name="notif_text_no_location">Buka Salah Lock untuk mengatur lokasi GPS.</string>
+    <string name="error_invalid_coords">Masukkan lintang (-90 s/d 90) dan bujur (-180 s/d 180) yang valid.</string>
+</resources>

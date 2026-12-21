@@ -1,0 +1,121 @@
+<resources>
+    <string name="app_name">Salah Lock</string>
+    <string name="accessibility_service_label">Salah Lock App Blocker</string>
+    <string name="accessibility_service_description">Detects when a selected blocked app is opened during prayer time so Salah Lock can show the prayer confirmation screen. Phone, Settings, and emergency apps are never blocked.</string>
+
+    <!-- Navigation -->
+    <string name="nav_prayers">Prayers</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Blocking Overlay (required copy) -->
+    <string name="overlay_swear_prompt">Swear that you prayed</string>
+    <string name="overlay_swear_button">I swear I prayed</string>
+
+    <!-- Prayer Names -->
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+
+    <!-- Status & Dashboard -->
+    <string name="status_blocking_active">Apps Blocked</string>
+    <string name="status_waiting_prayer">Pending: %1$s</string>
+    <string name="status_all_clear">Apps Unlocked</string>
+    <string name="status_next_prayer">Next prayer</string>
+    <string name="status_done">Done</string>
+    <string name="status_upcoming">Upcoming</string>
+    <string name="status_pending">Waiting</string>
+    <string name="status_confirm_now">Confirm Prayer</string>
+    <string name="status_apps_blocked_count">%1$d apps selected</string>
+    <string name="status_no_apps_selected">No apps selected yet</string>
+    <string name="status_location_needed">Set your location to calculate prayer times</string>
+    <string name="status_refresh_location">Refresh GPS</string>
+    <string name="status_setup_incomplete">Complete setup permissions so blocking works reliably.</string>
+    <string name="status_open_setup">Open Setup</string>
+    <string name="today_prayers_title">Today\'s Prayers</string>
+    <string name="recent_history_title">Recent Confirmations</string>
+    <string name="in_time_prefix">in %1$s</string>
+    <string name="blocked_since">Started at %1$s</string>
+    <string name="confirmed_at">Confirmed %1$s</string>
+    <string name="no_history_yet">Confirmed prayers will appear here.</string>
+    <string name="no_sound_note">Silent mode only — no adhan or sounds.</string>
+
+    <!-- Blocked Apps Screen -->
+    <string name="apps_title">Blocked Apps</string>
+    <string name="apps_subtitle">Selected apps stay locked from prayer start until you confirm you prayed.</string>
+    <string name="apps_search_hint">Search installed apps…</string>
+    <string name="apps_safe_notice">Phone, Settings, and emergency apps are protected and never blocked.</string>
+    <string name="apps_empty_title">No matching apps</string>
+    <string name="apps_empty_subtitle">Try a different search term.</string>
+    <string name="apps_select_count">%1$d blocked</string>
+    <string name="apps_clear_selection">Clear all</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_calculation_title">Calculation Method</string>
+    <string name="settings_asr_title">Asr Juristic Method</string>
+    <string name="asr_shafi">Standard (Shafi\'i, Maliki, Hanbali)</string>
+    <string name="asr_hanafi">Hanafi</string>
+    <string name="settings_language_title">Language</string>
+    <string name="language_system">Follow phone language</string>
+    <string name="settings_location_title">Location</string>
+    <string name="settings_coordinates">Coordinates: %1$.4f, %2$.4f</string>
+    <string name="settings_timezone">Time zone: %1$s</string>
+    <string name="settings_manual_location">Enter coordinates manually</string>
+    <string name="settings_latitude">Latitude</string>
+    <string name="settings_longitude">Longitude</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_permissions_title">Permissions &amp; Protection</string>
+    <string name="settings_preview_overlay">Preview block screen</string>
+    <string name="settings_preview_overlay_desc">Test how the overlay looks without locking apps</string>
+    <string name="settings_rerun_setup">Permission Setup Guide</string>
+
+    <!-- Calculation methods -->
+    <string name="method_mwl">Muslim World League</string>
+    <string name="method_isna">ISNA (North America)</string>
+    <string name="method_egypt">Egyptian General Authority</string>
+    <string name="method_umm_al_qura">Umm Al-Qura (Makkah)</string>
+    <string name="method_karachi">University of Karachi</string>
+    <string name="method_dubai">Dubai</string>
+    <string name="method_moonsighting">Moonsighting Committee</string>
+    <string name="method_singapore">Singapore</string>
+    <string name="method_turkey">Diyanet (Turkey)</string>
+    <string name="method_tehran">Tehran</string>
+    <string name="method_kuwait">Kuwait</string>
+    <string name="method_qatar">Qatar</string>
+
+    <!-- First-Run Onboarding Setup -->
+    <string name="setup_title">Set up Salah Lock</string>
+    <string name="setup_subtitle">Grant each permission below so selected apps are quietly blocked until you confirm each prayer.</string>
+    <string name="setup_step_location_title">GPS Location</string>
+    <string name="setup_step_location_desc">Calculates the 5 daily prayer times offline using your local coordinates and time zone.</string>
+    <string name="setup_step_overlay_title">Display over other apps</string>
+    <string name="setup_step_overlay_desc">Allows showing the full-screen prayer confirmation prompt over any blocked app.</string>
+    <string name="setup_step_accessibility_title">Accessibility Service</string>
+    <string name="setup_step_accessibility_desc">Detects when you open a selected blocked app. Phone, Settings, and emergency apps are always excluded.</string>
+    <string name="setup_step_notifications_title">Silent status notification</string>
+    <string name="setup_step_notifications_desc">Lets Android keep prayer monitoring active after closing the app or rebooting. No sounds or adhan play.</string>
+    <string name="setup_step_battery_title">Keep running in background</string>
+    <string name="setup_step_battery_desc">Exempts Salah Lock from battery restrictions so blocking survives sleep mode and phone restarts.</string>
+    <string name="setup_grant_button">Grant</string>
+    <string name="setup_open_settings">Open</string>
+    <string name="setup_granted">Granted</string>
+    <string name="setup_optional">Recommended</string>
+    <string name="setup_continue">Start Using Salah Lock</string>
+    <string name="setup_skip_for_now">Continue anyway</string>
+    <string name="setup_safety_footer">Phone, Settings, and emergency apps are never blocked.</string>
+
+    <!-- Silent Foreground Service Notification -->
+    <string name="notif_channel_name">Prayer Monitoring (Silent)</string>
+    <string name="notif_channel_desc">Silent status notification keeping Salah Lock active offline.</string>
+    <string name="notif_title_monitoring">Salah Lock active</string>
+    <string name="notif_text_next">Next: %1$s at %2$s</string>
+    <string name="notif_title_blocking">Waiting for %1$s confirmation</string>
+    <string name="notif_text_blocking">Selected apps stay blocked until you confirm you prayed.</string>
+    <string name="notif_text_no_location">Open Salah Lock to set your GPS location.</string>
+    <string name="error_invalid_coords">Enter valid latitude (-90 to 90) and longitude (-180 to 180).</string>
+</resources>

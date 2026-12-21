@@ -1,0 +1,6 @@
+{
+  "name": "Salah Lock",
+  "description": "Calm prayer-time app blocker that pauses selected apps until you confirm you prayed.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

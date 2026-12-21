@@ -1,0 +1,112 @@
+<resources>
+    <string name="app_name">Salah Lock</string>
+    <string name="accessibility_service_label">Salah Lock Uygulama Engelleyici</string>
+    <string name="accessibility_service_description">Namaz vaktinde seçilen engelli bir uygulama açıldığında onay ekranını göstermek için algılar. Telefon, Ayarlar ve acil durum uygulamaları asla engellenmez.</string>
+
+    <string name="nav_prayers">Namazlar</string>
+    <string name="nav_apps">Uygulamalar</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <string name="overlay_swear_prompt">Namaz kıldığına yemin et</string>
+    <string name="overlay_swear_button">Namaz kıldığıma yemin ederim</string>
+
+    <string name="prayer_fajr">İmsak / Sabah</string>
+    <string name="prayer_sunrise">Güneş</string>
+    <string name="prayer_dhuhr">Öğle</string>
+    <string name="prayer_asr">İkindi</string>
+    <string name="prayer_maghrib">Akşam</string>
+    <string name="prayer_isha">Yatsı</string>
+
+    <string name="status_blocking_active">Uygulamalar Engelli</string>
+    <string name="status_waiting_prayer">Beklenen: %1$s</string>
+    <string name="status_all_clear">Uygulamalar Açık</string>
+    <string name="status_next_prayer">Sonraki namaz</string>
+    <string name="status_done">Kılındı</string>
+    <string name="status_upcoming">Yaklaşan</string>
+    <string name="status_pending">Bekliyor</string>
+    <string name="status_confirm_now">Namazı Onayla</string>
+    <string name="status_apps_blocked_count">%1$d uygulama seçili</string>
+    <string name="status_no_apps_selected">Henüz uygulama seçilmedi</string>
+    <string name="status_location_needed">Vakitleri hesaplamak için konumunuzu ayarlayın</string>
+    <string name="status_refresh_location">GPS Yenile</string>
+    <string name="status_setup_incomplete">Engellemenin sorunsuz çalışması için izinleri tamamlayın.</string>
+    <string name="status_open_setup">Kurulumu Aç</string>
+    <string name="today_prayers_title">Bugünün Namazları</string>
+    <string name="recent_history_title">Son Onaylar</string>
+    <string name="in_time_prefix">%1$s sonra</string>
+    <string name="blocked_since">Başlangıç %1$s</string>
+    <string name="confirmed_at">Onaylandı %1$s</string>
+    <string name="no_history_yet">Onaylanan namazlar burada görünür.</string>
+    <string name="no_sound_note">Sadece sessiz mod — ezan veya ses çalmaz.</string>
+
+    <string name="apps_title">Engellenen Uygulamalar</string>
+    <string name="apps_subtitle">Seçilen uygulamalar namaz vakti girdiğinde onaylayana kadar kilitli kalır.</string>
+    <string name="apps_search_hint">Yüklü uygulamalarda ara…</string>
+    <string name="apps_safe_notice">Telefon, Ayarlar ve acil durum uygulamaları korunur ve asla engellenmez.</string>
+    <string name="apps_empty_title">Eşleşen uygulama yok</string>
+    <string name="apps_empty_subtitle">Farklı bir arama deneyin.</string>
+    <string name="apps_select_count">%1$d engelli</string>
+    <string name="apps_clear_selection">Tümünü temizle</string>
+
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_calculation_title">Hesaplama Yöntemi</string>
+    <string name="settings_asr_title">İkindi Mezhebi</string>
+    <string name="asr_shafi">Standart (Şafii, Maliki, Hanbeli)</string>
+    <string name="asr_hanafi">Hanefi</string>
+    <string name="settings_language_title">Dil</string>
+    <string name="language_system">Telefon dilini takip et</string>
+    <string name="settings_location_title">Konum</string>
+    <string name="settings_coordinates">Koordinatlar: %1$.4f, %2$.4f</string>
+    <string name="settings_timezone">Saat dilimi: %1$s</string>
+    <string name="settings_manual_location">Koordinatları elle gir</string>
+    <string name="settings_latitude">Enlem</string>
+    <string name="settings_longitude">Boylam</string>
+    <string name="settings_save">Kaydet</string>
+    <string name="settings_cancel">İptal</string>
+    <string name="settings_permissions_title">İzinler ve Koruma</string>
+    <string name="settings_preview_overlay">Engel ekranını önizle</string>
+    <string name="settings_preview_overlay_desc">Uygulamaları kilitlemeden görünümü test et</string>
+    <string name="settings_rerun_setup">İzin Kurulum Rehberi</string>
+
+    <string name="method_mwl">Dünya İslam Birliği (MWL)</string>
+    <string name="method_isna">ISNA (Kuzey Amerika)</string>
+    <string name="method_egypt">Mısır Genel Otoritesi</string>
+    <string name="method_umm_al_qura">Ümmü\'l-Kura (Mekke)</string>
+    <string name="method_karachi">Karaçi Üniversitesi</string>
+    <string name="method_dubai">Dubai</string>
+    <string name="method_moonsighting">Hilal Gözlem Komitesi</string>
+    <string name="method_singapore">Singapur</string>
+    <string name="method_turkey">Diyanet (Türkiye)</string>
+    <string name="method_tehran">Tahran</string>
+    <string name="method_kuwait">Kuveyt</string>
+    <string name="method_qatar">Katar</string>
+
+    <string name="setup_title">Salah Lock Kurulumu</string>
+    <string name="setup_subtitle">Seçili uygulamaların sessizce engellenmesi için aşağıdaki izinleri verin.</string>
+    <string name="setup_step_location_title">GPS Konumu</string>
+    <string name="setup_step_location_desc">5 vakit namazı çevrimdışı olarak konumunuzdan hesaplar.</string>
+    <string name="setup_step_overlay_title">Diğer uygulamaların üzerinde göster</string>
+    <string name="setup_step_overlay_desc">Engellenen uygulamanın üzerinde tam ekran onay penceresi gösterir.</string>
+    <string name="setup_step_accessibility_title">Erişilebilirlik Hizmeti</string>
+    <string name="setup_step_accessibility_desc">Engelli bir uygulama açıldığında algılar. Telefon, Ayarlar ve acil durum hariçtir.</string>
+    <string name="setup_step_notifications_title">Sessiz durum bildirimi</string>
+    <string name="setup_step_notifications_desc">Uygulama kapansa veya telefon yeniden başlasa da çalışmayı sürdürür. Ses çalmaz.</string>
+    <string name="setup_step_battery_title">Arka planda çalışmaya devam et</string>
+    <string name="setup_step_battery_desc">Pil kısıtlamalarını kapatarak yeniden başlatmalarda koruma sağlar.</string>
+    <string name="setup_grant_button">İzin Ver</string>
+    <string name="setup_open_settings">Aç</string>
+    <string name="setup_granted">Verildi</string>
+    <string name="setup_optional">Önerilen</string>
+    <string name="setup_continue">Salah Lock\'u Başlat</string>
+    <string name="setup_skip_for_now">Yine de devam et</string>
+    <string name="setup_safety_footer">Telefon, Ayarlar ve acil durum uygulamaları asla engellenmez.</string>
+
+    <string name="notif_channel_name">Namaz Takibi (Sessiz)</string>
+    <string name="notif_channel_desc">Salah Lock\'u çevrimdışı aktif tutan sessiz bildirim.</string>
+    <string name="notif_title_monitoring">Salah Lock aktif</string>
+    <string name="notif_text_next">Sonraki: %1$s (%2$s)</string>
+    <string name="notif_title_blocking">%1$s onayı bekleniyor</string>
+    <string name="notif_text_blocking">Seçilen uygulamalar siz onaylayana kadar engelli kalır.</string>
+    <string name="notif_text_no_location">GPS konumunu ayarlamak için açın.</string>
+    <string name="error_invalid_coords">Geçerli enlem (-90..90) ve boylam (-180..180) girin.</string>
+</resources>
