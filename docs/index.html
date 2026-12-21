@@ -123,6 +123,19 @@
       margin-bottom: 16px;
     }
 
+    .version-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--forest);
+      background: var(--mint-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
     .description {
       font-size: 16px;
       color: var(--muted);
@@ -259,6 +272,7 @@
     <section class="hero">
       <img src="icon.png" alt="SalahLock" class="app-icon" />
       <h1 id="appTitle">SalahLock</h1>
+      <span id="versionBadge" class="version-badge">v1.1</span>
       <p id="appTagline" class="tagline">Pause distractions until you pray</p>
       <p id="appDesc" class="description">
         A calm Android app that calculates the five daily prayer times offline using your GPS location and blocks your selected apps until you confirm you prayed. Silent mode only — no adhan or sounds.
@@ -393,18 +407,15 @@
       applyLang(currentLang === "en" ? "ar" : "en");
     });
 
-    // When hosted on GitHub Pages, automatically link Download APK to the latest GitHub Release APK
-    (function configureGitHubReleaseLink() {
+    // Keep Download APK pointing directly to docs/SalahLock.apk (auto-updated by GitHub Actions).
+    // Show repository link when hosted on GitHub Pages.
+    (function configureRepoLink() {
       const host = window.location.hostname;
       if (host.endsWith(".github.io")) {
         const owner = host.replace(".github.io", "");
         const parts = window.location.pathname.split("/").filter(Boolean);
         if (owner && parts.length > 0) {
           const repo = parts[0];
-          const releaseApkUrl = `https://github.com/${owner}/${repo}/releases/latest/download/SalahLock.apk`;
-          const btn = document.getElementById("downloadBtn");
-          btn.href = releaseApkUrl;
-          btn.removeAttribute("download");
           const repoLink = document.getElementById("repoLink");
           repoLink.href = `https://github.com/${owner}/${repo}`;
           document.getElementById("repoWrap").hidden = false;
