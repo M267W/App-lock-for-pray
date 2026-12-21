@@ -2,9 +2,6 @@ name: Build Salah Lock APK
 
 on:
   push:
-    branches:
-      - main
-      - master
   pull_request:
   workflow_dispatch:
 
@@ -26,40 +23,84 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licenses & install required platform
+      - name: Accept licenses and install Android 37.0 SDK
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager --install "platform-tools" "platforms;android-37" || true
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK_DIR" ]; then
+            SDK_DIR="/usr/local/lib/android/sdk"
+            echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+            echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          fi
+          echo "Using Android SDK at: $SDK_DIR"
+
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager not found under $SDK_DIR"
+            exit 1
+          fi
+          echo "Using sdkmanager: $SDKMANAGER"
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" --install "platform-tools" "build-tools;36.0.0" || true
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" --install "build-tools;37.0.0" || true
+
+          if ! "$SDKMANAGER" --sdk_root="$SDK_DIR" --install "platforms;android-37.0"; then
+            echo "platforms;android-37.0 unavailable, trying platforms;android-37"
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" --install "platforms;android-37"
+          fi
+
+          # Bridge android-37.0 <-> android-37 directory names for AGP 9.1
+          if [ -d "$SDK_DIR/platforms/android-37.0" ] && [ ! -e "$SDK_DIR/platforms/android-37" ]; then
+            ln -s "$SDK_DIR/platforms/android-37.0" "$SDK_DIR/platforms/android-37"
+          fi
+          if [ -d "$SDK_DIR/platforms/android-37" ] && [ ! -e "$SDK_DIR/platforms/android-37.0" ]; then
+            ln -s "$SDK_DIR/platforms/android-37" "$SDK_DIR/platforms/android-37.0"
+          fi
+
+          echo "Installed platforms:"
+          ls -la "$SDK_DIR/platforms"
+          echo "Installed build-tools:"
+          ls -la "$SDK_DIR/build-tools"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Ensure debug keystore exists
+      - name: Ensure valid debug keystore exists
         run: |
-          if [ ! -f debug.keystore ]; then
-            if [ -f debug.keystore.base64 ]; then
-              base64 --decode debug.keystore.base64 > debug.keystore
-            else
-              keytool -genkeypair -v \
-                -keystore debug.keystore \
-                -storepass android \
-                -alias androiddebugkey \
-                -keypass android \
-                -keyalg RSA \
-                -keysize 2048 \
-                -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
+          if [ ! -f debug.keystore ] && [ -s debug.keystore.base64 ]; then
+            if ! base64 --decode debug.keystore.base64 > debug.keystore 2>/dev/null; then
+              rm -f debug.keystore
+            elif ! keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
+              rm -f debug.keystore
             fi
           fi
+          if [ ! -f debug.keystore ]; then
+            echo "Generating fresh Android debug keystore..."
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -list -keystore debug.keystore -storepass android | head -n 5
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Verify Gradle wrapper
+        run: |
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ls -la gradlew gradle/wrapper/
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        env:
+          GRADLE_OPTS: "-Xmx4g -Dfile.encoding=UTF-8"
+        run: ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
