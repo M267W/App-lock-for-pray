@@ -1,64 +1,20 @@
 package com.example.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.data.AppThemeOption
 
-private val SalahDarkColorScheme = darkColorScheme(
-    primary = DarkPrimary,
-    onPrimary = DarkOnPrimary,
-    primaryContainer = DarkPrimaryContainer,
-    onPrimaryContainer = MintContainer,
-    secondary = LeafLight,
-    onSecondary = DarkOnPrimary,
-    secondaryContainer = DarkSecondaryContainer,
-    onSecondaryContainer = DarkInk,
-    tertiary = MintSoft,
-    onTertiary = ForestDeep,
-    background = DarkBg,
-    onBackground = DarkInk,
-    surface = DarkSurface,
-    onSurface = DarkInk,
-    surfaceVariant = DarkSurfaceHigh,
-    onSurfaceVariant = DarkInkSecondary,
-    outline = DarkBorder,
-    outlineVariant = DarkBorder,
-    error = Color(0xFFE58A82),
-    onError = Color(0xFF3E0A07),
-    errorContainer = Color(0xFF561D19),
-    onErrorContainer = Color(0xFFF9DADA),
-)
-
-private val SalahLightColorScheme = lightColorScheme(
-    primary = ForestPrimary,
-    onPrimary = Color.White,
-    primaryContainer = MintContainer,
-    onPrimaryContainer = ForestDeep,
-    secondary = ForestSage,
-    onSecondary = Color.White,
-    secondaryContainer = SageTint,
-    onSecondaryContainer = ForestPrimary,
-    tertiary = MossAccent,
-    onTertiary = Color.White,
-    background = AlabasterBg,
-    onBackground = InkForest,
-    surface = SurfaceWhite,
-    onSurface = InkForest,
-    surfaceVariant = SurfaceMuted,
-    onSurfaceVariant = InkSecondary,
-    outline = BorderCalm,
-    outlineVariant = BorderCalm,
-    error = AlertMuted,
-    onError = Color.White,
-    errorContainer = AlertContainer,
-    onErrorContainer = AlertMuted,
-)
+private val SimpleBackground = Color(0xFFF7F8F7)
+private val SimpleSurface = Color(0xFFFFFFFF)
+private val SimpleSurfaceMuted = Color(0xFFF0F2F1)
+private val SimpleInk = Color(0xFF1A1E1C)
+private val SimpleInkSecondary = Color(0xFF555D58)
+private val SimpleBorder = Color(0xFFDCE1DE)
 
 private val SalahShapes = Shapes(
     small = RoundedCornerShape(10.dp),
@@ -69,15 +25,43 @@ private val SalahShapes = Shapes(
 
 @Composable
 fun SalahLockTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    themeOption: AppThemeOption = AppThemeOption.GREEN,
     isArabicScript: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) SalahDarkColorScheme else SalahLightColorScheme
+    val primary = Color(themeOption.primaryHex)
+    val container = Color(themeOption.containerHex)
+    val deep = Color(themeOption.deepHex)
+
+    val colorScheme = lightColorScheme(
+        primary = primary,
+        onPrimary = Color.White,
+        primaryContainer = container,
+        onPrimaryContainer = deep,
+        secondary = primary,
+        onSecondary = Color.White,
+        secondaryContainer = container,
+        onSecondaryContainer = deep,
+        tertiary = primary,
+        onTertiary = Color.White,
+        background = SimpleBackground,
+        onBackground = SimpleInk,
+        surface = SimpleSurface,
+        onSurface = SimpleInk,
+        surfaceVariant = SimpleSurfaceMuted,
+        onSurfaceVariant = SimpleInkSecondary,
+        outline = SimpleBorder,
+        outlineVariant = SimpleBorder,
+        error = Color(0xFF9E3A33),
+        onError = Color.White,
+        errorContainer = Color(0xFFF9E5E3),
+        onErrorContainer = Color(0xFF9E3A33),
+    )
+
     MaterialTheme(
         colorScheme = colorScheme,
         typography = buildAppTypography(isArabicScript),
         shapes = SalahShapes,
-        content = content
+        content = content,
     )
 }

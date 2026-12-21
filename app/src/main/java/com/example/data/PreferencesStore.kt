@@ -25,6 +25,7 @@ class PreferencesStore(private val context: Context) {
             calcMethod = CalcMethodOption.fromKey(prefs[KEY_CALC_METHOD] ?: CalcMethodOption.MWL.key),
             asrMethod = AsrMethodOption.fromKey(prefs[KEY_ASR_METHOD] ?: AsrMethodOption.SHAFI.key),
             language = AppLanguage.fromCode(prefs[KEY_LANGUAGE] ?: AppLanguage.SYSTEM.code),
+            theme = AppThemeOption.fromKey(prefs[KEY_THEME] ?: AppThemeOption.GREEN.key),
             trackingStartMillis = prefs[KEY_TRACKING_START] ?: 0L,
         )
     }
@@ -77,12 +78,20 @@ class PreferencesStore(private val context: Context) {
 
     suspend fun setLanguage(language: AppLanguage) {
         context.salahDataStore.edit { it[KEY_LANGUAGE] = language.code }
-        fastPrefs.edit().putString(KEY_LANGUAGE.name, language.code).apply()
+        fastPrefs.edit().putString(KEY_LANGUAGE.name, language.code).commit()
+    }
+
+    suspend fun setTheme(theme: AppThemeOption) {
+        context.salahDataStore.edit { it[KEY_THEME] = theme.key }
+        fastPrefs.edit().putString(KEY_THEME.name, theme.key).commit()
     }
 
     // Fast synchronous accessors for AccessibilityService & BroadcastReceivers
     fun getLanguageFast(): AppLanguage =
         AppLanguage.fromCode(fastPrefs.getString(KEY_LANGUAGE.name, AppLanguage.SYSTEM.code) ?: AppLanguage.SYSTEM.code)
+
+    fun getThemeFast(): AppThemeOption =
+        AppThemeOption.fromKey(fastPrefs.getString(KEY_THEME.name, AppThemeOption.GREEN.key) ?: AppThemeOption.GREEN.key)
 
     fun saveBlockedPackagesFast(packages: Set<String>) {
         fastPrefs.edit().putStringSet(FAST_BLOCKED_PACKAGES, packages.toSet()).apply()
@@ -139,6 +148,7 @@ class PreferencesStore(private val context: Context) {
             calcMethod = CalcMethodOption.fromKey(fastPrefs.getString(KEY_CALC_METHOD.name, CalcMethodOption.MWL.key) ?: CalcMethodOption.MWL.key),
             asrMethod = AsrMethodOption.fromKey(fastPrefs.getString(KEY_ASR_METHOD.name, AsrMethodOption.SHAFI.key) ?: AsrMethodOption.SHAFI.key),
             language = getLanguageFast(),
+            theme = getThemeFast(),
             trackingStartMillis = fastPrefs.getLong(KEY_TRACKING_START.name, 0L),
         )
     }
@@ -157,6 +167,7 @@ class PreferencesStore(private val context: Context) {
         private val KEY_CALC_METHOD = stringPreferencesKey("calc_method")
         private val KEY_ASR_METHOD = stringPreferencesKey("asr_method")
         private val KEY_LANGUAGE = stringPreferencesKey("language")
+        private val KEY_THEME = stringPreferencesKey("theme")
         private val KEY_TRACKING_START = longPreferencesKey("tracking_start_millis")
     }
 }

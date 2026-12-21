@@ -59,10 +59,6 @@ import com.example.data.db.PrayerLogEntity
 import com.example.ui.MainUiState
 import com.example.ui.theme.AmberContainer
 import com.example.ui.theme.AmberSoft
-import com.example.ui.theme.ForestDeep
-import com.example.ui.theme.ForestPrimary
-import com.example.ui.theme.MintContainer
-import com.example.ui.theme.MintSoft
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -298,74 +294,65 @@ private fun ActiveBlockingHeroCard(
 ) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = ForestDeep,
+        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Image(
-                painter = painterResource(id = R.drawable.img_overlay_arch_1797811365084),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
-                alpha = 0.55f,
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = stringResource(R.string.status_blocking_active),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+
+            Text(
+                text = stringResource(pending.prayer.labelRes),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onPrimary,
             )
-            Column(
+
+            Text(
+                text = "${stringResource(R.string.blocked_since, PrayerCalculator.formatClock(pending.scheduledTimeMillis, locale))} · ${
+                    if (blockedCount > 0) stringResource(R.string.status_apps_blocked_count, blockedCount)
+                    else stringResource(R.string.status_no_apps_selected)
+                }",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Button(
+                onClick = onConfirm,
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(22.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .height(50.dp)
+                    .testTag("hero_confirm_prayer_button"),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Lock,
-                        contentDescription = null,
-                        tint = MintSoft,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.status_blocking_active),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MintSoft,
-                    )
-                }
-
                 Text(
-                    text = stringResource(pending.prayer.labelRes),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = Color.White,
+                    text = stringResource(R.string.status_confirm_now),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 )
-
-                Text(
-                    text = "${stringResource(R.string.blocked_since, PrayerCalculator.formatClock(pending.scheduledTimeMillis, locale))} · ${
-                        if (blockedCount > 0) stringResource(R.string.status_apps_blocked_count, blockedCount)
-                        else stringResource(R.string.status_no_apps_selected)
-                    }",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MintContainer.copy(alpha = 0.9f),
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Button(
-                    onClick = onConfirm,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MintContainer,
-                        contentColor = ForestDeep,
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .testTag("hero_confirm_prayer_button"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.status_confirm_now),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    )
-                }
             }
         }
     }
@@ -380,7 +367,7 @@ private fun NextPrayerHeroCard(
 ) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -390,17 +377,16 @@ private fun NextPrayerHeroCard(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
-                alpha = 0.85f,
+                alpha = 0.35f,
             )
-            // Gentle left scrim for guaranteed high-contrast legibility
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .background(
                         Brush.horizontalGradient(
-                            0f to Color(0xFFF1F7F2).copy(alpha = 0.94f),
-                            0.62f to Color(0xFFF1F7F2).copy(alpha = 0.78f),
-                            1f to Color(0xFFF1F7F2).copy(alpha = 0.15f),
+                            0f to MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                            0.65f to MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                            1f to MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
                         )
                     )
             )
@@ -419,19 +405,19 @@ private fun NextPrayerHeroCard(
                         Icon(
                             imageVector = Icons.Outlined.MyLocation,
                             contentDescription = null,
-                            tint = ForestPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
                             text = stringResource(R.string.status_all_clear),
                             style = MaterialTheme.typography.labelLarge,
-                            color = ForestPrimary,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
                     Text(
                         text = stringResource(R.string.status_location_needed),
                         style = MaterialTheme.typography.titleMedium,
-                        color = ForestDeep,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     FilledTonalButton(
@@ -457,13 +443,13 @@ private fun NextPrayerHeroCard(
                         Icon(
                             imageVector = Icons.Outlined.LockOpen,
                             contentDescription = null,
-                            tint = ForestPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
                             text = stringResource(R.string.status_next_prayer),
                             style = MaterialTheme.typography.labelLarge,
-                            color = ForestPrimary,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
                     if (next != null) {
@@ -474,12 +460,12 @@ private fun NextPrayerHeroCard(
                             Text(
                                 text = stringResource(next.prayer.labelRes),
                                 style = MaterialTheme.typography.headlineLarge,
-                                color = ForestDeep,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
                                 text = PrayerCalculator.formatClock(next.scheduledTimeMillis, locale),
                                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
-                                color = ForestPrimary,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
                         Text(
@@ -488,7 +474,7 @@ private fun NextPrayerHeroCard(
                                 PrayerCalculator.formatDurationUntil(next.scheduledTimeMillis, state.nowMillis),
                             ),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                            color = ForestPrimary,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
                     if (state.blockedCount == 0) {
@@ -499,14 +485,14 @@ private fun NextPrayerHeroCard(
                             Text(
                                 text = stringResource(R.string.status_no_apps_selected) + " →",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = ForestPrimary,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
                     } else {
                         Text(
                             text = stringResource(R.string.status_apps_blocked_count, state.blockedCount),
                             style = MaterialTheme.typography.labelSmall,
-                            color = ForestDeep.copy(alpha = 0.78f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }

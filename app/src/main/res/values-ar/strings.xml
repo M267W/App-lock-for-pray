@@ -109,4 +109,16 @@
     <string name="notif_text_blocking">تبقى التطبيقات المحددة محظورة حتى تؤكد أنك صليت.</string>
     <string name="notif_text_no_location">افتح قفل الصلاة لتحديد موقع GPS.</string>
     <string name="error_invalid_coords">أدخل خط عرض (-90 إلى 90) وخط طول (-180 إلى 180) صحيحين.</string>
+
+    <string name="overlay_go_home">الذهاب للرئيسية</string>
+    <string name="overlay_open_phone">فتح الهاتف</string>
+
+    <string name="settings_theme_title">المظهر</string>
+    <string name="theme_subtitle">اختر اللون الرئيسي للتطبيق</string>
+    <string name="theme_green">أخضر</string>
+    <string name="theme_purple">بنفسجي</string>
+    <string name="theme_blue">أزرق</string>
+    <string name="theme_teal">أزرق مخضر</string>
+    <string name="theme_orange">برتقالي</string>
+    <string name="theme_dark_gray">رمادي داكن</string>
 </resources>

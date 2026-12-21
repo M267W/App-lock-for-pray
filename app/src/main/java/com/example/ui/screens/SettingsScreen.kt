@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Preview
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Security
@@ -60,6 +61,7 @@ fun SettingsScreen(
     onSelectCalcMethod: (CalcMethodOption) -> Unit,
     onSelectAsrMethod: (AsrMethodOption) -> Unit,
     onSelectLanguage: (AppLanguage) -> Unit,
+    onOpenTheme: () -> Unit,
     onRefreshLocation: () -> Unit,
     onSaveManualLocation: (Double, Double) -> Unit,
     onOpenSetup: () -> Unit,
@@ -120,6 +122,14 @@ fun SettingsScreen(
                         },
                         testTag = "settings_language_row",
                         onClick = { showLanguageDialog = true },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                    SettingsRow(
+                        icon = Icons.Outlined.Palette,
+                        title = stringResource(R.string.settings_theme_title),
+                        subtitle = stringResource(state.settings.theme.labelRes),
+                        testTag = "settings_theme_row",
+                        onClick = onOpenTheme,
                     )
                 }
             }

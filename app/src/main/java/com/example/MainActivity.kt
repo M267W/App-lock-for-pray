@@ -54,6 +54,7 @@ import com.example.ui.screens.AppsScreen
 import com.example.ui.screens.PrayersScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SetupScreen
+import com.example.ui.screens.ThemeScreen
 import com.example.ui.theme.SalahLockTheme
 
 class MainActivity : ComponentActivity() {
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+            var showThemeScreen by rememberSaveable { mutableStateOf(false) }
             var confirmModalPending by remember { mutableStateOf<PendingPrayerState?>(null) }
 
             val lifecycleOwner = LocalLifecycleOwner.current
@@ -93,7 +95,10 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(
                 LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
             ) {
-                SalahLockTheme(isArabicScript = isArabic) {
+                SalahLockTheme(
+                    themeOption = state.settings.theme,
+                    isArabicScript = isArabic,
+                ) {
                     val activeModal = confirmModalPending
                     if (activeModal != null) {
                         BackHandler { confirmModalPending = null }
@@ -104,7 +109,20 @@ class MainActivity : ComponentActivity() {
                                 viewModel.confirmPendingPrayer(activeModal)
                                 confirmModalPending = null
                             },
+                            onGoHome = { confirmModalPending = null },
                         )
+                    } else if (showThemeScreen) {
+                        Scaffold(
+                            contentWindowInsets = WindowInsets.safeDrawing,
+                            containerColor = MaterialTheme.colorScheme.background,
+                        ) { innerPadding ->
+                            ThemeScreen(
+                                selectedTheme = state.settings.theme,
+                                onSelectTheme = viewModel::setTheme,
+                                onBack = { showThemeScreen = false },
+                                modifier = Modifier.padding(innerPadding),
+                            )
+                        }
                     } else if (state.showSetupGuide) {
                         Scaffold(
                             contentWindowInsets = WindowInsets.safeDrawing,
@@ -199,6 +217,7 @@ class MainActivity : ComponentActivity() {
                                                 recreate()
                                             }
                                         },
+                                        onOpenTheme = { showThemeScreen = true },
                                         onRefreshLocation = viewModel::fetchGpsLocation,
                                         onSaveManualLocation = viewModel::saveManualLocation,
                                         onOpenSetup = viewModel::openSetupGuide,

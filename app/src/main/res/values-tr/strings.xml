@@ -109,4 +109,16 @@
     <string name="notif_text_blocking">Seçilen uygulamalar siz onaylayana kadar engelli kalır.</string>
     <string name="notif_text_no_location">GPS konumunu ayarlamak için açın.</string>
     <string name="error_invalid_coords">Geçerli enlem (-90..90) ve boylam (-180..180) girin.</string>
+
+    <string name="overlay_go_home">Ana Sayfa</string>
+    <string name="overlay_open_phone">Telefonu Aç</string>
+
+    <string name="settings_theme_title">Tema</string>
+    <string name="theme_subtitle">Ana uygulama rengini seçin</string>
+    <string name="theme_green">Yeşil</string>
+    <string name="theme_purple">Mor</string>
+    <string name="theme_blue">Mavi</string>
+    <string name="theme_teal">Camgöbeği</string>
+    <string name="theme_orange">Turuncu</string>
+    <string name="theme_dark_gray">Koyu Gri</string>
 </resources>

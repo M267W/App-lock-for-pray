@@ -118,4 +118,18 @@
     <string name="notif_text_blocking">Selected apps stay blocked until you confirm you prayed.</string>
     <string name="notif_text_no_location">Open Salah Lock to set your GPS location.</string>
     <string name="error_invalid_coords">Enter valid latitude (-90 to 90) and longitude (-180 to 180).</string>
+
+    <!-- Overlay exit & phone buttons -->
+    <string name="overlay_go_home">Go to Home</string>
+    <string name="overlay_open_phone">Open Phone</string>
+
+    <!-- Theme selector (6 colors) -->
+    <string name="settings_theme_title">Theme</string>
+    <string name="theme_subtitle">Choose your main app color</string>
+    <string name="theme_green">Green</string>
+    <string name="theme_purple">Purple</string>
+    <string name="theme_blue">Blue</string>
+    <string name="theme_teal">Teal</string>
+    <string name="theme_orange">Orange</string>
+    <string name="theme_dark_gray">Dark Gray</string>
 </resources>

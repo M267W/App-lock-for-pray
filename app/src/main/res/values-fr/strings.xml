@@ -109,4 +109,16 @@
     <string name="notif_text_blocking">Les applications choisies restent bloquées jusqu\'à confirmation.</string>
     <string name="notif_text_no_location">Ouvrez Salah Lock pour définir le GPS.</string>
     <string name="error_invalid_coords">Entrez une latitude (-90 à 90) et longitude (-180 à 180) valides.</string>
+
+    <string name="overlay_go_home">Accueil</string>
+    <string name="overlay_open_phone">Téléphone</string>
+
+    <string name="settings_theme_title">Thème</string>
+    <string name="theme_subtitle">Choisissez la couleur principale</string>
+    <string name="theme_green">Vert</string>
+    <string name="theme_purple">Violet</string>
+    <string name="theme_blue">Bleu</string>
+    <string name="theme_teal">Turquoise</string>
+    <string name="theme_orange">Orange</string>
+    <string name="theme_dark_gray">Gris foncé</string>
 </resources>

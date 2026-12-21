@@ -109,4 +109,16 @@
     <string name="notif_text_blocking">Aplikasi terpilih tetap diblokir hingga kamu mengonfirmasi shalat.</string>
     <string name="notif_text_no_location">Buka Salah Lock untuk mengatur lokasi GPS.</string>
     <string name="error_invalid_coords">Masukkan lintang (-90 s/d 90) dan bujur (-180 s/d 180) yang valid.</string>
+
+    <string name="overlay_go_home">Ke Beranda</string>
+    <string name="overlay_open_phone">Buka Telepon</string>
+
+    <string name="settings_theme_title">Tema</string>
+    <string name="theme_subtitle">Pilih warna utama aplikasi</string>
+    <string name="theme_green">Hijau</string>
+    <string name="theme_purple">Ungu</string>
+    <string name="theme_blue">Biru</string>
+    <string name="theme_teal">Toska</string>
+    <string name="theme_orange">Oranye</string>
+    <string name="theme_dark_gray">Abu-abu Gelap</string>
 </resources>

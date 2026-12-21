@@ -1,6 +1,7 @@
 package com.example.blocker
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -16,11 +17,11 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import com.example.R
+import com.example.data.AppThemeOption
 import com.example.data.LocaleHelper
 import com.example.data.PendingPrayerState
 import com.example.data.SalahLockRepository
@@ -31,11 +32,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Displays a calm, full-screen TYPE_APPLICATION_OVERLAY window directly over blocked apps.
- * Shows ONLY:
- * - Prayer name
- * - "Swear that you prayed"
- * - One button: "I swear I prayed"
+ * Displays a calm, full-screen TYPE_APPLICATION_OVERLAY window ONLY while a blocked app
+ * is in the foreground.
+ *
+ * - Back and Home always work and return the user to the home screen (keeping apps blocked).
+ * - Never covers lock screen or incoming calls (no FLAG_SHOW_WHEN_LOCKED).
+ * - Includes "Go to Home" and "Open Phone" buttons alongside "I swear I prayed".
  */
 class OverlayController(private val context: Context) {
 
@@ -46,20 +48,28 @@ class OverlayController(private val context: Context) {
 
     private var overlayView: View? = null
     private var currentPending: PendingPrayerState? = null
+    private var currentTheme: AppThemeOption? = null
     private var prayerNameView: TextView? = null
     private var promptView: TextView? = null
     private var confirmButton: Button? = null
+    private var homeButton: Button? = null
+    private var phoneButton: Button? = null
 
     fun show(pending: PendingPrayerState): Boolean {
         if (!Settings.canDrawOverlays(context)) return false
+        val desiredTheme = repository.prefs.getThemeFast()
         mainHandler.post {
-            if (overlayView != null) {
+            if (overlayView != null && currentTheme == desiredTheme) {
                 currentPending = pending
                 bindTexts(pending)
                 return@post
             }
+            if (overlayView != null) {
+                removeOverlayImmediate()
+            }
             currentPending = pending
-            val view = buildOverlayView(pending)
+            currentTheme = desiredTheme
+            val view = buildOverlayView(pending, desiredTheme)
             val params = buildWindowParams()
             try {
                 windowManager.addView(view, params)
@@ -73,21 +83,45 @@ class OverlayController(private val context: Context) {
 
     fun hide() {
         mainHandler.post {
-            val view = overlayView ?: return@post
-            try {
-                windowManager.removeViewImmediate(view)
-            } catch (_: Exception) {
-                runCatching { windowManager.removeView(view) }
-            }
-            overlayView = null
-            currentPending = null
-            prayerNameView = null
-            promptView = null
-            confirmButton = null
+            removeOverlayImmediate()
         }
     }
 
+    private fun removeOverlayImmediate() {
+        val view = overlayView ?: return
+        try {
+            windowManager.removeViewImmediate(view)
+        } catch (_: Exception) {
+            runCatching { windowManager.removeView(view) }
+        }
+        overlayView = null
+        currentPending = null
+        currentTheme = null
+        prayerNameView = null
+        promptView = null
+        confirmButton = null
+        homeButton = null
+        phoneButton = null
+    }
+
     fun isShowing(): Boolean = overlayView != null
+
+    private fun goToHome() {
+        removeOverlayImmediate()
+        val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+        }
+        runCatching { context.startActivity(homeIntent) }
+    }
+
+    private fun openPhoneDialer() {
+        removeOverlayImmediate()
+        val dialIntent = Intent(Intent.ACTION_DIAL).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        runCatching { context.startActivity(dialIntent) }
+    }
 
     private fun buildWindowParams(): WindowManager.LayoutParams {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -96,14 +130,14 @@ class OverlayController(private val context: Context) {
             @Suppress("DEPRECATION")
             WindowManager.LayoutParams.TYPE_PHONE
         }
+        // Intentionally NO FLAG_SHOW_WHEN_LOCKED and NO FLAG_LAYOUT_NO_LIMITS so
+        // incoming calls, lock screen, system bars, and gestures are never obstructed.
         return WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             type,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED,
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
             PixelFormat.OPAQUE,
         ).apply {
             gravity = Gravity.CENTER
@@ -114,7 +148,7 @@ class OverlayController(private val context: Context) {
         }
     }
 
-    private fun buildOverlayView(pending: PendingPrayerState): View {
+    private fun buildOverlayView(pending: PendingPrayerState, theme: AppThemeOption): View {
         val lang = repository.prefs.getLanguageFast()
         val localized = LocaleHelper.wrapContext(context, lang)
         val isRtl = LocaleHelper.isRtl(lang, context)
@@ -122,44 +156,38 @@ class OverlayController(private val context: Context) {
         val fontRes = if (isArabic) R.font.noto_sans_arabic else R.font.plus_jakarta_sans
         val typeface = runCatching { ResourcesCompat.getFont(localized, fontRes) }.getOrNull() ?: Typeface.DEFAULT
 
+        val primaryColor = theme.primaryHex.toInt()
+        val containerColor = theme.containerHex.toInt()
+        val bgLight = Color.parseColor("#F7F8F7")
+        val inkDark = Color.parseColor("#1A1E1C")
+
         val root = object : FrameLayout(localized) {
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-                // Prevent dismissing via Back button until user confirms they prayed
-                if (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_APP_SWITCH) {
+                // Pressing Back hides the overlay and returns straight to Home; apps stay blocked.
+                if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+                    goToHome()
                     return true
                 }
+                // Never swallow HOME or APP_SWITCH keys/gestures.
                 return super.dispatchKeyEvent(event)
             }
         }.apply {
+            contentDescription = OVERLAY_TAG
             layoutDirection = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-            setBackgroundColor(Color.parseColor("#132A1F"))
+            setBackgroundColor(bgLight)
             isFocusableInTouchMode = true
             requestFocus()
         }
 
-        val bgImage = ImageView(localized).apply {
-            setImageResource(R.drawable.img_overlay_arch_1797811365084)
-            scaleType = ImageView.ScaleType.CENTER_CROP
-        }
-        root.addView(
-            bgImage,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT,
-            )
-        )
-
         val content = LinearLayout(localized).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            val hPad = dp(32)
-            val vPad = dp(48)
-            setPadding(hPad, vPad, hPad, vPad)
+            setPadding(dp(28), dp(48), dp(28), dp(48))
         }
 
         val prayerTv = TextView(localized).apply {
             textSize = 40f
-            setTextColor(Color.parseColor("#F4F7F3"))
+            setTextColor(primaryColor)
             gravity = Gravity.CENTER
             this.typeface = Typeface.create(typeface, Typeface.BOLD)
             letterSpacing = if (isArabic) 0f else -0.02f
@@ -168,32 +196,29 @@ class OverlayController(private val context: Context) {
 
         val promptTv = TextView(localized).apply {
             textSize = 20f
-            setTextColor(Color.parseColor("#B7E4C7"))
+            setTextColor(inkDark)
             gravity = Gravity.CENTER
             this.typeface = Typeface.create(typeface, Typeface.NORMAL)
             setLineSpacing(dp(6).toFloat(), 1.1f)
-            setPadding(0, dp(20), 0, dp(48))
+            setPadding(0, dp(16), 0, dp(40))
         }
         promptView = promptTv
 
-        val buttonBg = GradientDrawable().apply {
+        val confirmBg = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(18).toFloat()
-            setColor(Color.parseColor("#D8F3DC"))
+            cornerRadius = dp(16).toFloat()
+            setColor(primaryColor)
         }
 
         val btn = Button(localized).apply {
             isAllCaps = false
             textSize = 18f
-            setTextColor(Color.parseColor("#11241B"))
+            setTextColor(Color.WHITE)
             this.typeface = Typeface.create(typeface, Typeface.BOLD)
-            background = buttonBg
-            minHeight = dp(60)
-            minimumHeight = dp(60)
-            val padH = dp(28)
-            val padV = dp(16)
-            setPadding(padH, padV, padH, padV)
-            elevation = dp(4).toFloat()
+            background = confirmBg
+            minHeight = dp(58)
+            minimumHeight = dp(58)
+            setPadding(dp(24), dp(14), dp(24), dp(14))
             setOnClickListener {
                 val active = currentPending ?: return@setOnClickListener
                 isEnabled = false
@@ -214,26 +239,70 @@ class OverlayController(private val context: Context) {
         }
         confirmButton = btn
 
+        val secondaryRow = LinearLayout(localized).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(16), 0, 0)
+        }
+
+        val makeSecondaryBg = {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(14).toFloat()
+                setColor(containerColor)
+            }
+        }
+
+        val homeBtn = Button(localized).apply {
+            isAllCaps = false
+            textSize = 15f
+            setTextColor(primaryColor)
+            this.typeface = Typeface.create(typeface, Typeface.BOLD)
+            background = makeSecondaryBg()
+            minHeight = dp(50)
+            minimumHeight = dp(50)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            setOnClickListener { goToHome() }
+        }
+        homeButton = homeBtn
+
+        val phoneBtn = Button(localized).apply {
+            isAllCaps = false
+            textSize = 15f
+            setTextColor(primaryColor)
+            this.typeface = Typeface.create(typeface, Typeface.BOLD)
+            background = makeSecondaryBg()
+            minHeight = dp(50)
+            minimumHeight = dp(50)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            setOnClickListener { openPhoneDialer() }
+        }
+        phoneButton = phoneBtn
+
+        val halfParamsLeft = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginEnd = dp(6)
+        }
+        val halfParamsRight = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginStart = dp(6)
+        }
+        secondaryRow.addView(homeBtn, halfParamsLeft)
+        secondaryRow.addView(phoneBtn, halfParamsRight)
+
         content.addView(
             prayerTv,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            )
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT),
         )
         content.addView(
             promptTv,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            )
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT),
         )
         content.addView(
             btn,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            )
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT),
+        )
+        content.addView(
+            secondaryRow,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT),
         )
 
         root.addView(
@@ -243,7 +312,7 @@ class OverlayController(private val context: Context) {
                 FrameLayout.LayoutParams.MATCH_PARENT,
             ).apply {
                 gravity = Gravity.CENTER
-            }
+            },
         )
 
         bindTexts(pending)
@@ -256,6 +325,8 @@ class OverlayController(private val context: Context) {
         prayerNameView?.text = localized.getString(pending.prayer.labelRes)
         promptView?.text = localized.getString(R.string.overlay_swear_prompt)
         confirmButton?.text = localized.getString(R.string.overlay_swear_button)
+        homeButton?.text = localized.getString(R.string.overlay_go_home)
+        phoneButton?.text = localized.getString(R.string.overlay_open_phone)
     }
 
     private fun dp(value: Int): Int = TypedValue.applyDimension(
@@ -263,4 +334,8 @@ class OverlayController(private val context: Context) {
         value.toFloat(),
         context.resources.displayMetrics,
     ).toInt()
+
+    companion object {
+        const val OVERLAY_TAG = "salah_lock_overlay_window"
+    }
 }

@@ -109,4 +109,16 @@
     <string name="notif_text_blocking">تصدیق تک منتخب ایپس بند رہیں گی۔</string>
     <string name="notif_text_no_location">مقام سیٹ کرنے کے لیے صلاۃ لاک کھولیں۔</string>
     <string name="error_invalid_coords">درست عرض بلد (-90 سے 90) اور طول بلد (-180 سے 180) درج کریں۔</string>
+
+    <string name="overlay_go_home">ہوم پر جائیں</string>
+    <string name="overlay_open_phone">فون کھولیں</string>
+
+    <string name="settings_theme_title">تھیم</string>
+    <string name="theme_subtitle">ایپ کا بنیادی رنگ منتخب کریں</string>
+    <string name="theme_green">سبز</string>
+    <string name="theme_purple">جامنی</string>
+    <string name="theme_blue">نیلا</string>
+    <string name="theme_teal">فیروزی</string>
+    <string name="theme_orange">نارنجی</string>
+    <string name="theme_dark_gray">گہرا سرمئی</string>
 </resources>

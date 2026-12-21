@@ -5,18 +5,24 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.ContactsContract
+import android.telecom.TelecomManager
 
 /**
- * Guarantees Phone, Dialer, Settings, Emergency apps, System UI, default launchers,
- * package installers, and Salah Lock itself can NEVER be selected or blocked.
+ * Guarantees Phone/Dialer, Contacts, Settings, Emergency apps, Incoming Call UI,
+ * System UI, default launchers, package installers, and Salah Lock itself can NEVER
+ * be selected or blocked.
  */
 object SystemSafetyFilter {
 
     private val protectedKeywords = listOf(
         "dialer",
         "incallui",
+        "incall",
         "telecom",
         "telephony",
+        "phone",
+        "contacts",
         "emergency",
         "sos",
         "settings",
@@ -38,6 +44,7 @@ object SystemSafetyFilter {
         "com.android.dialer",
         "com.android.emergency",
         "com.android.contacts",
+        "com.android.incallui",
         "com.google.android.dialer",
         "com.google.android.contacts",
         "com.google.android.apps.safetyhub",
@@ -45,9 +52,13 @@ object SystemSafetyFilter {
         "com.google.android.permissioncontroller",
         "com.samsung.android.dialer",
         "com.samsung.android.incallui",
+        "com.samsung.android.app.contacts",
         "com.samsung.android.app.telephonyui",
         "com.samsung.android.emergency",
         "com.sec.android.app.launcher",
+        "com.miui.home",
+        "com.huawei.android.launcher",
+        "com.oppo.launcher",
     )
 
     fun getProtectedPackages(context: Context): Set<String> {
@@ -56,10 +67,18 @@ object SystemSafetyFilter {
         result.add(context.packageName)
         result.addAll(exactProtectedPackages)
 
-        // All dialer handlers
+        // Default dialer package from TelecomManager
+        val telecom = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        runCatching { telecom?.defaultDialerPackage }.getOrNull()?.let { result.add(it) }
+
+        // All dialer & call handlers
         resolvePackages(pm, Intent(Intent.ACTION_DIAL)).let(result::addAll)
         resolvePackages(pm, Intent(Intent.ACTION_DIAL, Uri.parse("tel:911"))).let(result::addAll)
         resolvePackages(pm, Intent(Intent.ACTION_CALL_BUTTON)).let(result::addAll)
+
+        // Contacts handlers
+        val contactsIntent = Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI)
+        resolvePackages(pm, contactsIntent).let(result::addAll)
 
         // All home launchers
         val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)

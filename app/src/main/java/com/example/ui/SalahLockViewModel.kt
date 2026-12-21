@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.blocker.PermissionChecker
 import com.example.data.AppLanguage
+import com.example.data.AppThemeOption
 import com.example.data.AsrMethodOption
 import com.example.data.CalcMethodOption
 import com.example.data.DaySchedule
@@ -330,6 +331,12 @@ class SalahLockViewModel(application: Application) : AndroidViewModel(applicatio
             repository.prefs.setLanguage(language)
             PrayerMonitorService.startOrRefresh(appContext)
             onReadyToRecreate()
+        }
+    }
+
+    fun setTheme(theme: AppThemeOption) {
+        viewModelScope.launch {
+            repository.prefs.setTheme(theme)
         }
     }
 

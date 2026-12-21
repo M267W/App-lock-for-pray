@@ -124,6 +124,26 @@ data class PermissionStatus(
         get() = hasLocation && hasOverlay && hasAccessibility
 }
 
+enum class AppThemeOption(
+    val key: String,
+    @StringRes val labelRes: Int,
+    val primaryHex: Long,
+    val containerHex: Long,
+    val deepHex: Long,
+) {
+    GREEN("green", R.string.theme_green, 0xFF1B4332, 0xFFDCEEE2, 0xFF132A1F),
+    PURPLE("purple", R.string.theme_purple, 0xFF5B3E8E, 0xFFEAE2F8, 0xFF2E1E4A),
+    BLUE("blue", R.string.theme_blue, 0xFF1D4E89, 0xFFDCE8F8, 0xFF112C4E),
+    TEAL("teal", R.string.theme_teal, 0xFF0F6A6B, 0xFFD8EFEF, 0xFF0A3D3E),
+    ORANGE("orange", R.string.theme_orange, 0xFFC2591A, 0xFFFCE6D7, 0xFF6B2E0B),
+    DARK_GRAY("dark_gray", R.string.theme_dark_gray, 0xFF3A3F45, 0xFFE4E6E8, 0xFF212428);
+
+    companion object {
+        fun fromKey(key: String): AppThemeOption =
+            entries.firstOrNull { it.key == key } ?: GREEN
+    }
+}
+
 data class UserSettings(
     val onboardingCompleted: Boolean = false,
     val latitude: Double? = null,
@@ -131,6 +151,7 @@ data class UserSettings(
     val calcMethod: CalcMethodOption = CalcMethodOption.MWL,
     val asrMethod: AsrMethodOption = AsrMethodOption.SHAFI,
     val language: AppLanguage = AppLanguage.SYSTEM,
+    val theme: AppThemeOption = AppThemeOption.GREEN,
     val trackingStartMillis: Long = 0L,
 ) {
     val hasLocation: Boolean
