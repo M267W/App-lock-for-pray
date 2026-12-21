@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1B4332" />
+  <title>SalahLock — Prayer-Time App Blocker</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --forest-deep: #132A1F;
+      --forest: #1B4332;
+      --sage: #2D6A4F;
+      --mint-soft: #B7E4C7;
+      --mint-bg: #DCEEE2;
+      --bg: #F4F7F3;
+      --surface: #FFFFFF;
+      --ink: #11241B;
+      --muted: #4A6356;
+      --border: #D0DDD4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at top right, #DCEEE2 0%, transparent 45%),
+        radial-gradient(circle at bottom left, #E7F2EA 0%, transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      line-height: 1.6;
+    }
+
+    html[dir="rtl"] body {
+      font-family: "Noto Sans Arabic", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .lang-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--forest);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 44px;
+      box-shadow: 0 2px 8px rgba(17, 36, 27, 0.05);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .lang-toggle:hover {
+      background: var(--mint-bg);
+    }
+
+    .lang-toggle:active {
+      transform: scale(0.97);
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 24px 32px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(19, 42, 31, 0.07);
+    }
+
+    .app-icon {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      margin: 0 auto 20px;
+      display: block;
+      box-shadow: 0 10px 24px rgba(27, 67, 50, 0.22);
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--forest-deep);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    html[dir="rtl"] h1 {
+      letter-spacing: 0;
+    }
+
+    .tagline {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--sage);
+      margin-bottom: 16px;
+    }
+
+    .description {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 400px;
+      margin: 0 auto 28px;
+    }
+
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 62px;
+      padding: 16px 24px;
+      border-radius: 18px;
+      background: var(--forest);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 19px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(27, 67, 50, 0.28);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .download-btn:hover {
+      background: var(--sage);
+    }
+
+    .download-btn:active {
+      transform: scale(0.98);
+    }
+
+    .download-btn svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .meta-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .feature-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--mint-bg);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-dot svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .feature-text {
+      font-size: 14.5px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .steps {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 22px;
+    }
+
+    .steps h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--forest-deep);
+      margin-bottom: 12px;
+    }
+
+    .steps ol {
+      padding-inline-start: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .footer-link {
+      color: var(--sage);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="topbar">
+      <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch language">
+        العربية
+      </button>
+    </div>
+
+    <section class="hero">
+      <img src="icon.png" alt="SalahLock" class="app-icon" />
+      <h1 id="appTitle">SalahLock</h1>
+      <p id="appTagline" class="tagline">Pause distractions until you pray</p>
+      <p id="appDesc" class="description">
+        A calm Android app that calculates the five daily prayer times offline using your GPS location and blocks your selected apps until you confirm you prayed. Silent mode only — no adhan or sounds.
+      </p>
+
+      <a id="downloadBtn" class="download-btn" href="SalahLock.apk" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"></path>
+          <path d="m7 10 5 5 5-5"></path>
+          <path d="M5 21h14"></path>
+        </svg>
+        <span id="downloadLabel">Download APK</span>
+      </a>
+      <p id="metaNote" class="meta-note">Android 7.0+ · Free · Offline prayer calculation</p>
+    </section>
+
+    <section class="features" aria-label="Features">
+      <div class="feature-card">
+        <div class="feature-dot" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+        </div>
+        <span id="feat1" class="feature-text">Automatic offline prayer times from your GPS & time zone</span>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-dot" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </div>
+        <span id="feat2" class="feature-text">Completely silent — no adhan, alarms, or sound</span>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-dot" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <span id="feat3" class="feature-text">Phone, Settings & emergency apps are never blocked</span>
+      </div>
+    </section>
+
+    <section class="steps">
+      <h2 id="installTitle">How to install on your Android phone</h2>
+      <ol>
+        <li id="step1">Tap <strong>Download APK</strong> above to save <code>SalahLock.apk</code>.</li>
+        <li id="step2">Open the file from your Downloads and enable <strong>Allow from this source</strong> if asked.</li>
+        <li id="step3">Install SalahLock and follow the quick in-app setup to grant permissions.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <span id="footerText">Built with calm focus for daily prayers</span>
+      <span id="repoWrap" hidden> · <a id="repoLink" class="footer-link" href="#">GitHub</a></span>
+    </footer>
+  </main>
+
+  <script>
+    const copy = {
+      en: {
+        dir: "ltr",
+        lang: "en",
+        title: "SalahLock — Prayer-Time App Blocker",
+        toggle: "العربية",
+        appTitle: "SalahLock",
+        tagline: "Pause distractions until you pray",
+        desc: "A calm Android app that calculates the five daily prayer times offline using your GPS location and blocks your selected apps until you confirm you prayed. Silent mode only — no adhan or sounds.",
+        download: "Download APK",
+        meta: "Android 7.0+ · Free · 7 languages (incl. Arabic & English)",
+        feat1: "Automatic offline prayer times from your GPS & time zone",
+        feat2: "Completely silent — no adhan, alarms, or sound",
+        feat3: "Phone, Settings & emergency apps are never blocked",
+        installTitle: "How to install on your Android phone",
+        step1: "Tap <strong>Download APK</strong> above to save <code>SalahLock.apk</code>.",
+        step2: "Open the file from your Downloads and enable <strong>Allow from this source</strong> if asked.",
+        step3: "Install SalahLock and follow the quick in-app setup to grant permissions.",
+        footer: "Built with calm focus for daily prayers"
+      },
+      ar: {
+        dir: "rtl",
+        lang: "ar",
+        title: "SalahLock — قفل التطبيقات وقت الصلاة",
+        toggle: "English",
+        appTitle: "SalahLock",
+        tagline: "أوقف المشتتات حتى تؤدي صلاتك",
+        desc: "تطبيق أندرويد هادئ يحسب مواقيت الصلوات الخمس بدون إنترنت باستخدام موقع GPS الخاص بك، ويحظر التطبيقات التي تختارها حتى تؤكد أنك صليت. يعمل بصمت تام بدون أذان أو صوت.",
+        download: "تحميل APK",
+        meta: "أندرويد 7.0 أو أحدث · مجاني · يدعم العربية والإنجليزية و5 لغات أخرى",
+        feat1: "حساب مواقيت الصلاة تلقائياً بدون إنترنت حسب موقعك",
+        feat2: "وضع صامت تماماً — بدون أذان أو منبّه أو صوت",
+        feat3: "لا يتم حظر الهاتف أو الإعدادات أو تطبيقات الطوارئ أبداً",
+        installTitle: "طريقة التثبيت على هاتفك الأندرويد",
+        step1: "اضغط على زر <strong>تحميل APK</strong> بالأعلى لحفظ ملف <code>SalahLock.apk</code>.",
+        step2: "افتح الملف من التنزيلات وفعّل خيار <strong>السماح من هذا المصدر</strong> إذا طُلب منك.",
+        step3: "ثبّت التطبيق واتبع خطوات الإعداد السريعة داخل SalahLock لمنح الأذونات.",
+        footer: "صُمّم بهدوء لمساعدتك على المحافظة على صلواتك"
+      }
+    };
+
+    let currentLang = (navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en";
+
+    function applyLang(lang) {
+      currentLang = lang;
+      const t = copy[lang];
+      document.documentElement.lang = t.lang;
+      document.documentElement.dir = t.dir;
+      document.title = t.title;
+      document.getElementById("langToggle").textContent = t.toggle;
+      document.getElementById("appTitle").textContent = t.appTitle;
+      document.getElementById("appTagline").textContent = t.tagline;
+      document.getElementById("appDesc").textContent = t.desc;
+      document.getElementById("downloadLabel").textContent = t.download;
+      document.getElementById("metaNote").textContent = t.meta;
+      document.getElementById("feat1").textContent = t.feat1;
+      document.getElementById("feat2").textContent = t.feat2;
+      document.getElementById("feat3").textContent = t.feat3;
+      document.getElementById("installTitle").textContent = t.installTitle;
+      document.getElementById("step1").innerHTML = t.step1;
+      document.getElementById("step2").innerHTML = t.step2;
+      document.getElementById("step3").innerHTML = t.step3;
+      document.getElementById("footerText").textContent = t.footer;
+    }
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      applyLang(currentLang === "en" ? "ar" : "en");
+    });
+
+    // When hosted on GitHub Pages, automatically link Download APK to the latest GitHub Release APK
+    (function configureGitHubReleaseLink() {
+      const host = window.location.hostname;
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        if (owner && parts.length > 0) {
+          const repo = parts[0];
+          const releaseApkUrl = `https://github.com/${owner}/${repo}/releases/latest/download/SalahLock.apk`;
+          const btn = document.getElementById("downloadBtn");
+          btn.href = releaseApkUrl;
+          btn.removeAttribute("download");
+          const repoLink = document.getElementById("repoLink");
+          repoLink.href = `https://github.com/${owner}/${repo}`;
+          document.getElementById("repoWrap").hidden = false;
+        }
+      }
+    })();
+
+    applyLang(currentLang);
+  </script>
+</body>
+</html>

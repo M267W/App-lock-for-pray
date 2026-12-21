@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-debug-apk:
@@ -102,10 +102,25 @@ jobs:
           GRADLE_OPTS: "-Xmx4g -Dfile.encoding=UTF-8"
         run: ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
 
+      - name: Copy APK with clean download name
+        run: cp app/build/outputs/apk/debug/app-debug.apk SalahLock.apk
+
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: SalahLock-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: SalahLock.apk
           retention-days: 30
           if-no-files-found: error
+
+      - name: Publish latest Release for direct Download APK button
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: SalahLock APK (Latest)
+          body: Direct installable Android APK for SalahLock.
+          files: SalahLock.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
