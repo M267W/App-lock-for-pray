@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">Salah Lock</string>
-    <string name="accessibility_service_label">Salah Lock App Blocker</string>
-    <string name="accessibility_service_description">Detects when a selected blocked app is opened during prayer time so Salah Lock can show the prayer confirmation screen. Phone, Settings, and emergency apps are never blocked.</string>
 
     <!-- Navigation -->
     <string name="nav_prayers">Prayers</string>
@@ -95,10 +93,15 @@
     <string name="setup_step_location_desc">Calculates the 5 daily prayer times offline using your local coordinates and time zone.</string>
     <string name="setup_step_overlay_title">Display over other apps</string>
     <string name="setup_step_overlay_desc">Allows showing the full-screen prayer confirmation prompt over any blocked app.</string>
-    <string name="setup_step_accessibility_title">Accessibility Service</string>
-    <string name="setup_step_accessibility_desc">Detects when you open a selected blocked app. Phone, Settings, and emergency apps are always excluded.</string>
-    <string name="setup_step_notifications_title">Silent status notification</string>
-    <string name="setup_step_notifications_desc">Lets Android keep prayer monitoring active after closing the app or rebooting. No sounds or adhan play.</string>
+    <string name="setup_step_restricted_title">Allow restricted settings</string>
+    <string name="setup_step_restricted_desc">If Android blocks a toggle below, open App info, tap the three dots (⋮) in the top corner, and tap Allow restricted settings.</string>
+    <string name="setup_step_restricted_pill_1">App info</string>
+    <string name="setup_step_restricted_pill_2">Three dots</string>
+    <string name="setup_step_restricted_pill_3">Allow restricted settings</string>
+    <string name="setup_open_app_info">Open App info</string>
+    <string name="setup_android_13_badge">Android 13+</string>
+    <string name="setup_step_usage_title">Usage Access</string>
+    <string name="setup_step_usage_desc">Checks which app is open so selected apps are blocked during prayer times. Phone, Settings, and emergency apps are always excluded.</string>
     <string name="setup_step_battery_title">Keep running in background</string>
     <string name="setup_step_battery_desc">Exempts Salah Lock from battery restrictions so blocking survives sleep mode and phone restarts.</string>
     <string name="setup_grant_button">Grant</string>
@@ -107,7 +110,7 @@
     <string name="setup_optional">Recommended</string>
     <string name="setup_continue">Start Using Salah Lock</string>
     <string name="setup_skip_for_now">Continue anyway</string>
-    <string name="setup_safety_footer">Phone, Settings, and emergency apps are never blocked.</string>
+    <string name="setup_safety_footer">Phone, Settings, and emergency apps are never blocked. No SMS or notification permissions are requested.</string>
 
     <!-- Silent Foreground Service Notification -->
     <string name="notif_channel_name">Prayer Monitoring (Silent)</string>

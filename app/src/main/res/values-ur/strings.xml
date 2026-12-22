@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">صلاۃ لاک</string>
-    <string name="accessibility_service_label">صلاۃ لاک ایپ بلاکر</string>
-    <string name="accessibility_service_description">نماز کے وقت منتخب ایپس کھلنے کا پتہ لگاتا ہے تاکہ تصدیقی اسکرین دکھائی جا سکے۔ فون، سیٹنگز اور ایمرجنسی ایپس کبھی بلاک نہیں ہوتیں۔</string>
 
     <string name="nav_prayers">نمازیں</string>
     <string name="nav_apps">ایپس</string>
@@ -87,10 +85,15 @@
     <string name="setup_step_location_desc">آف لائن پانچ نمازوں کے اوقات نکالنے کے لیے۔</string>
     <string name="setup_step_overlay_title">دوسری ایپس کے اوپر دکھائیں</string>
     <string name="setup_step_overlay_desc">بلاک شدہ ایپ کے اوپر مکمل تصدیقی اسکرین دکھانے کے لیے۔</string>
-    <string name="setup_step_accessibility_title">رسائی کی سہولت (Accessibility)</string>
-    <string name="setup_step_accessibility_desc">بلاک شدہ ایپ کھلنے کا پتہ لگاتا ہے۔ فون، سیٹنگز اور ایمرجنسی مستثنیٰ ہیں۔</string>
-    <string name="setup_step_notifications_title">خاموش اسٹیٹس نوٹیفکیشن</string>
-    <string name="setup_step_notifications_desc">ایپ بند ہونے یا فون ری اسٹارٹ ہونے پر بھی بغیر آواز کے فعال رکھتا ہے۔</string>
+    <string name="setup_step_restricted_title">محدود سیٹنگز کی اجازت دیں</string>
+    <string name="setup_step_restricted_desc">اگر اینڈرائیڈ نیچے کوئی آپشن بند رکھے تو ایپ معلومات کھولیں، اوپر تین نقطوں (⋮) پر ٹیپ کریں اور محدود سیٹنگز کی اجازت دیں منتخب کریں۔</string>
+    <string name="setup_step_restricted_pill_1">ایپ معلومات</string>
+    <string name="setup_step_restricted_pill_2">تین نقطے</string>
+    <string name="setup_step_restricted_pill_3">محدود سیٹنگز کی اجازت دیں</string>
+    <string name="setup_open_app_info">ایپ معلومات کھولیں</string>
+    <string name="setup_android_13_badge">اینڈرائیڈ 13+</string>
+    <string name="setup_step_usage_title">استعمال تک رسائی (Usage Access)</string>
+    <string name="setup_step_usage_desc">نماز کے وقت منتخب ایپس کھلنے کا پتہ لگاتا ہے۔ فون، سیٹنگز اور ایمرجنسی ایپس ہمیشہ محفوظ ہیں۔</string>
     <string name="setup_step_battery_title">پس منظر میں فعال رکھیں</string>
     <string name="setup_step_battery_desc">بیٹری پابندیوں سے استثنیٰ دیتا ہے تاکہ بلاکنگ نہ رکے۔</string>
     <string name="setup_grant_button">اجازت دیں</string>
@@ -99,7 +102,7 @@
     <string name="setup_optional">تجویز کردہ</string>
     <string name="setup_continue">صلاۃ لاک شروع کریں</string>
     <string name="setup_skip_for_now">پھر بھی آگے بڑھیں</string>
-    <string name="setup_safety_footer">فون، سیٹنگز اور ایمرجنسی ایپس کبھی بلاک نہیں ہوتیں۔</string>
+    <string name="setup_safety_footer">فون، سیٹنگز اور ایمرجنسی ایپس کبھی بلاک نہیں ہوتیں، اور SMS یا نوٹیفکیشن اجازت نہیں لی جاتی۔</string>
 
     <string name="notif_channel_name">نماز نگرانی (خاموش)</string>
     <string name="notif_channel_desc">صلاۃ لاک کو آف لائن فعال رکھنے والی خاموش اطلاع۔</string>

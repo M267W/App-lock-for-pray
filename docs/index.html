@@ -21,6 +21,7 @@
       --mint-bg: #DCEEE2;
       --bg: #F4F7F3;
       --surface: #FFFFFF;
+      --surface-tint: #F7FAF8;
       --ink: #11241B;
       --muted: #4A6356;
       --border: #D0DDD4;
@@ -43,8 +44,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 16px 40px;
-      line-height: 1.6;
+      padding: 20px 16px 44px;
+      line-height: 1.55;
     }
 
     html[dir="rtl"] body {
@@ -53,7 +54,7 @@
 
     .container {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -65,7 +66,13 @@
       width: 100%;
     }
 
-    .lang-toggle {
+    .lang-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lang-select {
       appearance: none;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -73,27 +80,37 @@
       font-family: inherit;
       font-size: 14px;
       font-weight: 600;
-      padding: 10px 18px;
+      padding: 10px 36px 10px 16px;
       border-radius: 999px;
       cursor: pointer;
       min-height: 44px;
       box-shadow: 0 2px 8px rgba(17, 36, 27, 0.05);
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease;
     }
 
-    .lang-toggle:hover {
+    html[dir="rtl"] .lang-select {
+      padding: 10px 16px 10px 36px;
+    }
+
+    .lang-select:hover,
+    .lang-select:focus {
       background: var(--mint-bg);
+      outline: none;
     }
 
-    .lang-toggle:active {
-      transform: scale(0.97);
+    .lang-caret {
+      position: absolute;
+      inset-inline-end: 13px;
+      pointer-events: none;
+      color: var(--forest);
+      display: flex;
     }
 
     .hero {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 28px;
-      padding: 36px 24px 32px;
+      padding: 34px 24px 30px;
       text-align: center;
       box-shadow: 0 12px 32px rgba(19, 42, 31, 0.07);
     }
@@ -102,7 +119,7 @@
       width: 96px;
       height: 96px;
       border-radius: 24px;
-      margin: 0 auto 20px;
+      margin: 0 auto 18px;
       display: block;
       box-shadow: 0 10px 24px rgba(27, 67, 50, 0.22);
     }
@@ -119,13 +136,6 @@
       letter-spacing: 0;
     }
 
-    .tagline {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--sage);
-      margin-bottom: 16px;
-    }
-
     .version-badge {
       display: inline-block;
       font-size: 12px;
@@ -139,11 +149,18 @@
       letter-spacing: 0.02em;
     }
 
+    .tagline {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--sage);
+      margin-bottom: 14px;
+    }
+
     .description {
-      font-size: 16px;
+      font-size: 15.5px;
       color: var(--muted);
-      max-width: 400px;
-      margin: 0 auto 28px;
+      max-width: 430px;
+      margin: 0 auto 24px;
     }
 
     .download-btn {
@@ -184,26 +201,49 @@
       color: var(--muted);
     }
 
-    .features {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
+    .guide-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .feature-card {
+    .guide-header {
+      padding: 0 4px;
+    }
+
+    .guide-header h2 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--forest-deep);
+      margin-bottom: 4px;
+    }
+
+    .guide-header p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .step-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 18px;
+      border-radius: 22px;
+      padding: 18px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(19, 42, 31, 0.045);
+    }
+
+    .step-top {
+      display: flex;
+      align-items: flex-start;
       gap: 14px;
     }
 
-    .feature-dot {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+    .step-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
       background: var(--mint-bg);
       color: var(--forest);
       display: flex;
@@ -212,45 +252,180 @@
       flex-shrink: 0;
     }
 
-    .feature-dot svg {
-      width: 20px;
-      height: 20px;
+    .step-icon-box svg {
+      width: 28px;
+      height: 28px;
     }
 
-    .feature-text {
-      font-size: 14.5px;
-      color: var(--ink);
-      font-weight: 600;
+    .step-body {
+      flex: 1;
+      min-width: 0;
     }
 
-    .steps {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 22px 22px;
+    .step-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
     }
 
-    .steps h2 {
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--forest);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-title {
       font-size: 16px;
       font-weight: 700;
       color: var(--forest-deep);
-      margin-bottom: 12px;
     }
 
-    .steps ol {
-      padding-inline-start: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .step-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--forest);
+      background: var(--mint-bg);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .step-desc {
       font-size: 14px;
       color: var(--muted);
+    }
+
+    /* Illustrated phone diagram for Step 2 (Allow restricted settings) */
+    .illustration {
+      background: var(--surface-tint);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flow-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--forest-deep);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-arrow {
+      color: var(--sage);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    html[dir="rtl"] .pill-arrow {
+      transform: scaleX(-1);
+    }
+
+    .mock-phone {
+      width: 100%;
+      max-width: 300px;
+      background: #FFFFFF;
+      border: 2px solid var(--forest);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(19, 42, 31, 0.08);
+    }
+
+    .mock-phone-bar {
+      background: var(--forest);
+      color: #FFFFFF;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .mock-dots {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #B7E4C7;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .mock-phone-menu {
+      padding: 8px 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    html[dir="rtl"] .mock-phone-menu {
+      justify-content: flex-start;
+    }
+
+    .mock-menu-item {
+      background: var(--mint-bg);
+      border: 1.5px solid var(--sage);
+      color: var(--forest-deep);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    .safety-card {
+      background: var(--mint-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--forest-deep);
+    }
+
+    .safety-card svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      color: var(--forest);
     }
 
     footer {
       text-align: center;
       font-size: 12.5px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .footer-link {
@@ -267,9 +442,22 @@
 <body>
   <main class="container">
     <div class="topbar">
-      <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch language">
-        العربية
-      </button>
+      <div class="lang-select-wrap">
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="tr">Türkçe</option>
+          <option value="ur">اردو</option>
+          <option value="in">Bahasa Indonesia</option>
+          <option value="es">Español</option>
+        </select>
+        <span class="lang-caret" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </span>
+      </div>
     </div>
 
     <section class="hero">
@@ -289,50 +477,164 @@
         </svg>
         <span id="downloadLabel">Download APK</span>
       </a>
-      <p id="metaNote" class="meta-note">Android 7.0+ · Free · Offline prayer calculation</p>
+      <p id="metaNote" class="meta-note">Android 7.0+ · Free · 7 languages · No Accessibility, SMS, or notification permissions</p>
     </section>
 
-    <section class="features" aria-label="Features">
-      <div class="feature-card">
-        <div class="feature-dot" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <path d="M12 7v5l3 2"></path>
-          </svg>
-        </div>
-        <span id="feat1" class="feature-text">Automatic offline prayer times from your GPS & time zone</span>
+    <section class="guide-section" aria-labelledby="guideTitle">
+      <div class="guide-header">
+        <h2 id="guideTitle">Easy step-by-step setup</h2>
+        <p id="guideSubtitle">Follow these simple steps once after installing Salah Lock on your Android phone.</p>
       </div>
 
-      <div class="feature-card">
-        <div class="feature-dot" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
+      <!-- Step 1: Install APK -->
+      <article class="step-card">
+        <div class="step-top">
+          <div class="step-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12"></path>
+              <path d="m8 11 4 4 4-4"></path>
+              <rect x="4" y="17" width="16" height="4" rx="2"></rect>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-title-row">
+              <span class="step-num">1</span>
+              <h3 id="s1Title" class="step-title">Download &amp; install SalahLock.apk</h3>
+            </div>
+            <p id="s1Desc" class="step-desc">Tap Download APK above, open the file from Downloads, and allow installing from this browser if Android asks.</p>
+          </div>
         </div>
-        <span id="feat2" class="feature-text">Completely silent — no adhan, alarms, or sound</span>
-      </div>
+      </article>
 
-      <div class="feature-card">
-        <div class="feature-dot" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            <path d="m9 12 2 2 4-4"></path>
-          </svg>
+      <!-- Step 2: Allow restricted settings (Android 13+) -->
+      <article class="step-card">
+        <div class="step-top">
+          <div class="step-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="3"></rect>
+              <circle cx="15" cy="7" r="0.8" fill="currentColor"></circle>
+              <circle cx="15" cy="10" r="0.8" fill="currentColor"></circle>
+              <circle cx="15" cy="13" r="0.8" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-title-row">
+              <span class="step-num">2</span>
+              <h3 id="s2Title" class="step-title">Allow restricted settings</h3>
+              <span id="s2Badge" class="step-badge">Android 13+</span>
+            </div>
+            <p id="s2Desc" class="step-desc">If Android locks a toggle, tap Open App info inside Salah Lock, tap the three dots (⋮) in the top corner, then tap Allow restricted settings.</p>
+          </div>
         </div>
-        <span id="feat3" class="feature-text">Phone, Settings & emergency apps are never blocked</span>
-      </div>
+        <div class="illustration" aria-hidden="true">
+          <div class="flow-pills">
+            <span id="pill1" class="pill">App info</span>
+            <span class="pill-arrow">→</span>
+            <span id="pill2" class="pill">⋮ Three dots</span>
+            <span class="pill-arrow">→</span>
+            <span id="pill3" class="pill">Allow restricted settings</span>
+          </div>
+          <div class="mock-phone">
+            <div class="mock-phone-bar">
+              <span id="mockAppInfo">App info · Salah Lock</span>
+              <span class="mock-dots">⋮</span>
+            </div>
+            <div class="mock-phone-menu">
+              <span id="mockMenuText" class="mock-menu-item">Allow restricted settings</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Step 3: GPS Location -->
+      <article class="step-card">
+        <div class="step-top">
+          <div class="step-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"></path>
+              <circle cx="12" cy="11" r="2.5"></circle>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-title-row">
+              <span class="step-num">3</span>
+              <h3 id="s3Title" class="step-title">GPS Location</h3>
+            </div>
+            <p id="s3Desc" class="step-desc">Calculates the 5 daily prayer times and Qibla direction completely offline from your location.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Step 4: Usage Access -->
+      <article class="step-card">
+        <div class="step-top">
+          <div class="step-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="12" width="4" height="9" rx="1"></rect>
+              <rect x="10" y="7" width="4" height="14" rx="1"></rect>
+              <rect x="17" y="4" width="4" height="17" rx="1"></rect>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-title-row">
+              <span class="step-num">4</span>
+              <h3 id="s4Title" class="step-title">Usage Access</h3>
+            </div>
+            <p id="s4Desc" class="step-desc">Checks which app is open so selected apps are blocked during prayer times. No Accessibility Service is used.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Step 5: Display over other apps -->
+      <article class="step-card">
+        <div class="step-top">
+          <div class="step-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 3 3 8 12 13 21 8 12 3"></polygon>
+              <polyline points="3 12.5 12 17.5 21 12.5"></polyline>
+              <polyline points="3 17 12 22 21 17"></polyline>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-title-row">
+              <span class="step-num">5</span>
+              <h3 id="s5Title" class="step-title">Display over other apps</h3>
+            </div>
+            <p id="s5Desc" class="step-desc">Allows showing the prayer confirmation screen over any selected blocked app.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Step 6: Battery -->
+      <article class="step-card">
+        <div class="step-top">
+          <div class="step-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="17" height="10" rx="2"></rect>
+              <line x1="22" y1="10" x2="22" y2="14"></line>
+              <polyline points="9 9.5 11.5 12 9 14.5"></polyline>
+              <line x1="12" y1="12" x2="15" y2="12"></line>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-title-row">
+              <span class="step-num">6</span>
+              <h3 id="s6Title" class="step-title">Keep running in background</h3>
+              <span id="s6Badge" class="step-badge">Recommended</span>
+            </div>
+            <p id="s6Desc" class="step-desc">Exempts Salah Lock from battery limits so blocking keeps working during sleep and after restarting your phone.</p>
+          </div>
+        </div>
+      </article>
     </section>
 
-    <section class="steps">
-      <h2 id="installTitle">How to install on your Android phone</h2>
-      <ol>
-        <li id="step1">Tap <strong>Download APK</strong> above to save <code>SalahLock.apk</code>.</li>
-        <li id="step2">Open the file from your Downloads and enable <strong>Allow from this source</strong> if asked.</li>
-        <li id="step3">Install SalahLock and follow the quick in-app setup to grant permissions.</li>
-      </ol>
-    </section>
+    <div class="safety-card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="m9 12 2 2 4-4"></path>
+      </svg>
+      <span id="safetyText">Phone, Settings, and emergency apps are never blocked. No Accessibility, SMS, or notification permissions are requested.</span>
+    </div>
 
     <footer>
       <span id="footerText">Built with calm focus for daily prayers</span>
@@ -346,68 +648,284 @@
         dir: "ltr",
         lang: "en",
         title: "SalahLock — Prayer-Time App Blocker",
-        toggle: "العربية",
         appTitle: "SalahLock",
         tagline: "Pause distractions until you pray",
         desc: "A calm Android app that calculates the five daily prayer times offline using your GPS location and blocks your selected apps until you confirm you prayed. Silent mode only — no adhan or sounds.",
         download: "Download APK",
-        meta: "Android 7.0+ · Free · 7 languages (incl. Arabic & English)",
-        feat1: "Automatic offline prayer times from your GPS & time zone",
-        feat2: "Completely silent — no adhan, alarms, or sound",
-        feat3: "Phone, Settings & emergency apps are never blocked",
-        installTitle: "How to install on your Android phone",
-        step1: "Tap <strong>Download APK</strong> above to save <code>SalahLock.apk</code>.",
-        step2: "Open the file from your Downloads and enable <strong>Allow from this source</strong> if asked.",
-        step3: "Install SalahLock and follow the quick in-app setup to grant permissions.",
+        meta: "Android 7.0+ · Free · 7 languages · No Accessibility, SMS, or notification permissions",
+        guideTitle: "Easy step-by-step setup",
+        guideSubtitle: "Follow these simple steps once after installing Salah Lock on your Android phone.",
+        s1Title: "Download & install SalahLock.apk",
+        s1Desc: "Tap Download APK above, open the file from Downloads, and allow installing from this browser if Android asks.",
+        s2Title: "Allow restricted settings",
+        s2Badge: "Android 13+",
+        s2Desc: "If Android locks a toggle, tap Open App info inside Salah Lock, tap the three dots (⋮) in the top corner, then tap Allow restricted settings.",
+        pill1: "App info",
+        pill2: "⋮ Three dots",
+        pill3: "Allow restricted settings",
+        mockAppInfo: "App info · Salah Lock",
+        mockMenuText: "Allow restricted settings",
+        s3Title: "GPS Location",
+        s3Desc: "Calculates the 5 daily prayer times and Qibla direction completely offline from your location.",
+        s4Title: "Usage Access",
+        s4Desc: "Checks which app is open so selected apps are blocked during prayer times. No Accessibility Service is used.",
+        s5Title: "Display over other apps",
+        s5Desc: "Allows showing the prayer confirmation screen over any selected blocked app.",
+        s6Title: "Keep running in background",
+        s6Badge: "Recommended",
+        s6Desc: "Exempts Salah Lock from battery limits so blocking keeps working during sleep and after restarting your phone.",
+        safety: "Phone, Settings, and emergency apps are never blocked. No Accessibility, SMS, or notification permissions are requested.",
         footer: "Built with calm focus for daily prayers"
       },
       ar: {
         dir: "rtl",
         lang: "ar",
         title: "SalahLock — قفل التطبيقات وقت الصلاة",
-        toggle: "English",
-        appTitle: "SalahLock",
+        appTitle: "قفل الصلاة",
         tagline: "أوقف المشتتات حتى تؤدي صلاتك",
         desc: "تطبيق أندرويد هادئ يحسب مواقيت الصلوات الخمس بدون إنترنت باستخدام موقع GPS الخاص بك، ويحظر التطبيقات التي تختارها حتى تؤكد أنك صليت. يعمل بصمت تام بدون أذان أو صوت.",
         download: "تحميل APK",
-        meta: "أندرويد 7.0 أو أحدث · مجاني · يدعم العربية والإنجليزية و5 لغات أخرى",
-        feat1: "حساب مواقيت الصلاة تلقائياً بدون إنترنت حسب موقعك",
-        feat2: "وضع صامت تماماً — بدون أذان أو منبّه أو صوت",
-        feat3: "لا يتم حظر الهاتف أو الإعدادات أو تطبيقات الطوارئ أبداً",
-        installTitle: "طريقة التثبيت على هاتفك الأندرويد",
-        step1: "اضغط على زر <strong>تحميل APK</strong> بالأعلى لحفظ ملف <code>SalahLock.apk</code>.",
-        step2: "افتح الملف من التنزيلات وفعّل خيار <strong>السماح من هذا المصدر</strong> إذا طُلب منك.",
-        step3: "ثبّت التطبيق واتبع خطوات الإعداد السريعة داخل SalahLock لمنح الأذونات.",
+        meta: "أندرويد 7.0+ · مجاني · 7 لغات · بدون إمكانية الوصول أو SMS أو إشعارات",
+        guideTitle: "خطوات التثبيت والإعداد بسهولة",
+        guideSubtitle: "اتبع هذه الخطوات البسيطة مرة واحدة بعد تثبيت التطبيق على هاتفك.",
+        s1Title: "حمّل وثبّت ملف SalahLock.apk",
+        s1Desc: "اضغط على زر تحميل APK بالأعلى، ثم افتح الملف من التنزيلات واسمح بالتثبيت من هذا المتصفح إذا طلب أندرويد ذلك.",
+        s2Title: "السماح بالإعدادات المقيدة",
+        s2Badge: "أندرويد 13+",
+        s2Desc: "إذا منعك أندرويد من تفعيل أحد الخيارات، افتح معلومات التطبيق من داخل قفل الصلاة، اضغط على النقاط الثلاث (⋮) أعلى الشاشة، ثم اختر السماح بالإعدادات المقيدة.",
+        pill1: "معلومات التطبيق",
+        pill2: "⋮ النقاط الثلاث",
+        pill3: "السماح بالإعدادات المقيدة",
+        mockAppInfo: "معلومات التطبيق · قفل الصلاة",
+        mockMenuText: "السماح بالإعدادات المقيدة",
+        s3Title: "موقع GPS",
+        s3Desc: "لحساب أوقات الصلوات الخمس واتجاه القبلة بدون إنترنت وفق موقعك.",
+        s4Title: "الوصول إلى بيانات الاستخدام",
+        s4Desc: "يعرف التطبيق المفتوح لحظر التطبيقات المختارة وقت الصلاة. لا نستخدم خدمة إمكانية الوصول.",
+        s5Title: "العرض فوق التطبيقات الأخرى",
+        s5Desc: "يتيح عرض شاشة تأكيد الصلاة فوق أي تطبيق محظور.",
+        s6Title: "العمل المستمر في الخلفية",
+        s6Badge: "مُوصى به",
+        s6Desc: "يستثني التطبيق من قيود البطارية ليواصل العمل أثناء السكون وبعد إعادة تشغيل الهاتف.",
+        safety: "الهاتف والإعدادات وتطبيقات الطوارئ لا تُحظر أبداً، ولا نطلب إمكانية الوصول أو أذونات SMS أو الإشعارات.",
         footer: "صُمّم بهدوء لمساعدتك على المحافظة على صلواتك"
+      },
+      fr: {
+        dir: "ltr",
+        lang: "fr",
+        title: "SalahLock — Bloqueur d'applis pendant la prière",
+        appTitle: "Salah Lock",
+        tagline: "Éloignez les distractions jusqu'à la prière",
+        desc: "Une application Android calme qui calcule les cinq prières hors ligne avec votre GPS et bloque vos applications choisies jusqu'à confirmation. Mode silencieux uniquement.",
+        download: "Télécharger l'APK",
+        meta: "Android 7.0+ · Gratuit · 7 langues · Sans accessibilité, SMS ni notifications",
+        guideTitle: "Installation simple étape par étape",
+        guideSubtitle: "Suivez ces étapes simples une seule fois après l'installation.",
+        s1Title: "Télécharger et installer SalahLock.apk",
+        s1Desc: "Appuyez sur Télécharger l'APK, ouvrez le fichier depuis Téléchargements et autorisez l'installation depuis ce navigateur si demandé.",
+        s2Title: "Autoriser les paramètres restreints",
+        s2Badge: "Android 13+",
+        s2Desc: "Si Android bloque une option, appuyez sur Infos appli dans Salah Lock, touchez les trois points (⋮) en haut puis Autoriser les paramètres restreints.",
+        pill1: "Infos appli",
+        pill2: "⋮ Trois points",
+        pill3: "Autoriser restreints",
+        mockAppInfo: "Infos appli · Salah Lock",
+        mockMenuText: "Autoriser les paramètres restreints",
+        s3Title: "Position GPS",
+        s3Desc: "Calcule les 5 prières et la direction de la Qibla hors ligne.",
+        s4Title: "Accès aux données d'utilisation",
+        s4Desc: "Vérifie quelle application est ouverte pour bloquer vos choix pendant la prière. Aucun service d'accessibilité.",
+        s5Title: "Afficher sur d'autres applis",
+        s5Desc: "Permet d'afficher l'écran de confirmation au-dessus des applications bloquées.",
+        s6Title: "Fonctionner en arrière-plan",
+        s6Badge: "Recommandé",
+        s6Desc: "Évite les limites de batterie pour continuer après le redémarrage du téléphone.",
+        safety: "Téléphone, Paramètres et urgences ne sont jamais bloqués. Aucune permission d'accessibilité, SMS ni notification.",
+        footer: "Conçu avec sérénité pour vos prières quotidiennes"
+      },
+      tr: {
+        dir: "ltr",
+        lang: "tr",
+        title: "SalahLock — Namaz Vakti Uygulama Engelleyici",
+        appTitle: "Salah Lock",
+        tagline: "Namazını kılana kadar dikkat dağıtıcıları durdur",
+        desc: "GPS konumunuzla 5 vakit namazı çevrimdışı hesaplayan ve namazı onaylayana kadar seçili uygulamaları sessizce engelleyen sade bir Android uygulaması.",
+        download: "APK İndir",
+        meta: "Android 7.0+ · Ücretsiz · 7 dil · Erişilebilirlik, SMS veya bildirim izni yok",
+        guideTitle: "Adım adım kolay kurulum",
+        guideSubtitle: "Uygulamayı kurduktan sonra bu basit adımları bir kez uygulayın.",
+        s1Title: "SalahLock.apk dosyasını indir ve kur",
+        s1Desc: "Yukarıdaki APK İndir butonuna dokunun, İndirilenler'den dosyayı açın ve Android sorarsa bu tarayıcıdan kuruluma izin verin.",
+        s2Title: "Kısıtlanmış ayarlara izin ver",
+        s2Badge: "Android 13+",
+        s2Desc: "Android bir ayarı kilitlerse Salah Lock içinde Uygulama bilgileri'ni açın, sağ üstteki üç noktaya (⋮) dokunun ve Kısıtlanmış ayarlara izin ver'i seçin.",
+        pill1: "Uygulama bilgileri",
+        pill2: "⋮ Üç nokta",
+        pill3: "Kısıtlı ayarlara izin ver",
+        mockAppInfo: "Uygulama bilgileri · Salah Lock",
+        mockMenuText: "Kısıtlanmış ayarlara izin ver",
+        s3Title: "GPS Konumu",
+        s3Desc: "5 vakit namazı ve Kıble yönünü tamamen çevrimdışı hesaplar.",
+        s4Title: "Kullanım erişimi",
+        s4Desc: "Hangi uygulamanın açık olduğunu görür ve namaz vaktinde seçili uygulamaları engeller. Erişilebilirlik hizmeti kullanılmaz.",
+        s5Title: "Diğer uygulamaların üzerinde göster",
+        s5Desc: "Engellenen uygulamaların üzerinde namaz onay ekranını gösterir.",
+        s6Title: "Arka planda çalışmaya devam et",
+        s6Badge: "Önerilen",
+        s6Desc: "Telefon uyku modunda veya yeniden başlatıldığında korumanın sürmesi için pil kısıtlamasını kapatır.",
+        safety: "Telefon, Ayarlar ve acil durum uygulamaları asla engellenmez. Erişilebilirlik, SMS veya bildirim izni istenmez.",
+        footer: "Günlük namazlar için sakin bir odakla tasarlandı"
+      },
+      ur: {
+        dir: "rtl",
+        lang: "ur",
+        title: "SalahLock — نماز کے وقت ایپ بلاکر",
+        appTitle: "صلاۃ لاک",
+        tagline: "نماز ادا کرنے تک توجہ بٹانے والی ایپس روکیں",
+        desc: "ایک پرسکون اینڈرائیڈ ایپ جو آپ کے GPS مقام سے آف لائن پانچ نمازوں کے اوقات نکالتی ہے اور تصدیق تک منتخب ایپس کو خاموشی سے بلاک رکھتی ہے۔",
+        download: "APK ڈاؤن لوڈ کریں",
+        meta: "اینڈرائیڈ 7.0+ · مفت · 7 زبانیں · بغیر Accessibility، SMS یا نوٹیفکیشن",
+        guideTitle: "آسان مرحلہ وار سیٹ اپ",
+        guideSubtitle: "ایپ انسٹال کرنے کے بعد یہ آسان مراحل صرف ایک بار مکمل کریں۔",
+        s1Title: "SalahLock.apk ڈاؤن لوڈ اور انسٹال کریں",
+        s1Desc: "اوپر ڈاؤن لوڈ بٹن پر ٹیپ کریں، ڈاؤن لوڈز سے فائل کھولیں اور اگر اینڈرائیڈ پوچھے تو اس براؤزر سے انسٹال کی اجازت دیں۔",
+        s2Title: "محدود سیٹنگز کی اجازت دیں",
+        s2Badge: "اینڈرائیڈ 13+",
+        s2Desc: "اگر اینڈرائیڈ کوئی آپشن بند رکھے تو ایپ معلومات کھولیں، اوپر تین نقطوں (⋮) پر ٹیپ کریں اور محدود سیٹنگز کی اجازت دیں منتخب کریں۔",
+        pill1: "ایپ معلومات",
+        pill2: "⋮ تین نقطے",
+        pill3: "محدود سیٹنگز کی اجازت دیں",
+        mockAppInfo: "ایپ معلومات · صلاۃ لاک",
+        mockMenuText: "محدود سیٹنگز کی اجازت دیں",
+        s3Title: "GPS مقام",
+        s3Desc: "پانچ نمازوں کے اوقات اور قبلہ کی سمت آف لائن معلوم کرتا ہے۔",
+        s4Title: "استعمال تک رسائی (Usage Access)",
+        s4Desc: "نماز کے وقت منتخب ایپس کھلنے کا پتہ لگاتا ہے۔ کوئی Accessibility سروس استعمال نہیں ہوتی۔",
+        s5Title: "دوسری ایپس کے اوپر دکھائیں",
+        s5Desc: "بلاک شدہ ایپس کے اوپر نماز کی تصدیقی اسکرین دکھانے کی اجازت دیتا ہے۔",
+        s6Title: "پس منظر میں فعال رکھیں",
+        s6Badge: "تجویز کردہ",
+        s6Desc: "فون ری اسٹارٹ ہونے یا اسکرین بند رہنے پر بھی بلاکنگ جاری رکھنے کے لیے بیٹری پابندی سے استثنیٰ۔",
+        safety: "فون، سیٹنگز اور ایمرجنسی ایپس کبھی بلاک نہیں ہوتیں، اور Accessibility، SMS یا نوٹیفکیشن اجازت نہیں لی جاتی۔",
+        footer: "روزانہ کی نمازوں کے لیے سکون کے ساتھ تیار کیا گیا"
+      },
+      in: {
+        dir: "ltr",
+        lang: "id",
+        title: "SalahLock — Pemblokir Aplikasi Waktu Shalat",
+        appTitle: "Salah Lock",
+        tagline: "Tahan gangguan sampai kamu selesai shalat",
+        desc: "Aplikasi Android tenang yang menghitung 5 waktu shalat secara offline dari GPS dan memblokir aplikasi pilihan hingga kamu mengonfirmasi sudah shalat. Tanpa suara atau adzan.",
+        download: "Unduh APK",
+        meta: "Android 7.0+ · Gratis · 7 bahasa · Tanpa Aksesibilitas, SMS, atau notifikasi",
+        guideTitle: "Langkah mudah pemasangan",
+        guideSubtitle: "Ikuti langkah sederhana ini sekali saja setelah memasang Salah Lock.",
+        s1Title: "Unduh & pasang SalahLock.apk",
+        s1Desc: "Ketuk Unduh APK di atas, buka file dari Unduhan, lalu izinkan pemasangan dari browser ini jika diminta.",
+        s2Title: "Izinkan setelan terbatas",
+        s2Badge: "Android 13+",
+        s2Desc: "Jika Android mengunci tombol pengaturan, buka Info aplikasi dari dalam Salah Lock, ketuk titik tiga (⋮) di pojok atas, lalu pilih Izinkan setelan terbatas.",
+        pill1: "Info aplikasi",
+        pill2: "⋮ Titik tiga",
+        pill3: "Izinkan setelan terbatas",
+        mockAppInfo: "Info aplikasi · Salah Lock",
+        mockMenuText: "Izinkan setelan terbatas",
+        s3Title: "Lokasi GPS",
+        s3Desc: "Menghitung 5 waktu shalat dan arah Kiblat secara offline dari lokasimu.",
+        s4Title: "Akses Penggunaan",
+        s4Desc: "Mendeteksi aplikasi yang sedang dibuka untuk memblokir pilihanmu saat waktu shalat. Tidak memakai Layanan Aksesibilitas.",
+        s5Title: "Tampilkan di atas aplikasi lain",
+        s5Desc: "Menampilkan layar konfirmasi shalat di atas aplikasi yang diblokir.",
+        s6Title: "Tetap berjalan di latar belakang",
+        s6Badge: "Disarankan",
+        s6Desc: "Mencegah pembatasan baterai agar pemblokiran tetap aktif saat tidur atau setelah ponsel dimulai ulang.",
+        safety: "Telepon, Pengaturan, dan aplikasi darurat tidak pernah diblokir. Tanpa izin Aksesibilitas, SMS, atau notifikasi.",
+        footer: "Dibuat dengan tenang untuk menjaga shalat harian"
+      },
+      es: {
+        dir: "ltr",
+        lang: "es",
+        title: "SalahLock — Bloqueador de apps en hora de oración",
+        appTitle: "Salah Lock",
+        tagline: "Pausa las distracciones hasta que reces",
+        desc: "Una app Android tranquila que calcula las cinco oraciones sin conexión con tu GPS y bloquea tus apps elegidas hasta que confirmes que rezaste. Solo en silencio.",
+        download: "Descargar APK",
+        meta: "Android 7.0+ · Gratis · 7 idiomas · Sin Accesibilidad, SMS ni notificaciones",
+        guideTitle: "Configuración fácil paso a paso",
+        guideSubtitle: "Sigue estos pasos sencillos una sola vez después de instalar la app.",
+        s1Title: "Descarga e instala SalahLock.apk",
+        s1Desc: "Pulsa Descargar APK arriba, abre el archivo desde Descargas y permite instalar desde este navegador si Android lo pide.",
+        s2Title: "Permitir ajustes restringidos",
+        s2Badge: "Android 13+",
+        s2Desc: "Si Android bloquea un interruptor, abre Info de la app desde Salah Lock, toca los tres puntos (⋮) arriba y pulsa Permitir ajustes restringidos.",
+        pill1: "Info de la app",
+        pill2: "⋮ Tres puntos",
+        pill3: "Permitir restringidos",
+        mockAppInfo: "Info de la app · Salah Lock",
+        mockMenuText: "Permitir ajustes restringidos",
+        s3Title: "Ubicación GPS",
+        s3Desc: "Calcula las 5 oraciones y la dirección de la Qibla sin conexión.",
+        s4Title: "Acceso de uso",
+        s4Desc: "Detecta qué app está abierta para bloquear tus elegidas en hora de oración. No usa Servicio de Accesibilidad.",
+        s5Title: "Mostrar sobre otras apps",
+        s5Desc: "Permite mostrar la pantalla de confirmación sobre cualquier app bloqueada.",
+        s6Title: "Seguir ejecutándose en segundo plano",
+        s6Badge: "Recomendado",
+        s6Desc: "Evita límites de batería para que el bloqueo siga activo tras reiniciar el teléfono.",
+        safety: "Teléfono, Ajustes y emergencias nunca se bloquean. Sin permisos de Accesibilidad, SMS ni notificaciones.",
+        footer: "Creado con calma para tus oraciones diarias"
       }
     };
 
-    let currentLang = (navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en";
+    function detectInitialLang() {
+      const nav = (navigator.language || "en").toLowerCase();
+      if (nav.startsWith("ar")) return "ar";
+      if (nav.startsWith("fr")) return "fr";
+      if (nav.startsWith("tr")) return "tr";
+      if (nav.startsWith("ur")) return "ur";
+      if (nav.startsWith("id") || nav.startsWith("in")) return "in";
+      if (nav.startsWith("es")) return "es";
+      return "en";
+    }
 
-    function applyLang(lang) {
-      currentLang = lang;
-      const t = copy[lang];
+    function applyLang(code) {
+      const t = copy[code] || copy.en;
       document.documentElement.lang = t.lang;
       document.documentElement.dir = t.dir;
       document.title = t.title;
-      document.getElementById("langToggle").textContent = t.toggle;
+      document.getElementById("langSelect").value = code;
       document.getElementById("appTitle").textContent = t.appTitle;
       document.getElementById("appTagline").textContent = t.tagline;
       document.getElementById("appDesc").textContent = t.desc;
       document.getElementById("downloadLabel").textContent = t.download;
       document.getElementById("metaNote").textContent = t.meta;
-      document.getElementById("feat1").textContent = t.feat1;
-      document.getElementById("feat2").textContent = t.feat2;
-      document.getElementById("feat3").textContent = t.feat3;
-      document.getElementById("installTitle").textContent = t.installTitle;
-      document.getElementById("step1").innerHTML = t.step1;
-      document.getElementById("step2").innerHTML = t.step2;
-      document.getElementById("step3").innerHTML = t.step3;
+      document.getElementById("guideTitle").textContent = t.guideTitle;
+      document.getElementById("guideSubtitle").textContent = t.guideSubtitle;
+      document.getElementById("s1Title").textContent = t.s1Title;
+      document.getElementById("s1Desc").textContent = t.s1Desc;
+      document.getElementById("s2Title").textContent = t.s2Title;
+      document.getElementById("s2Badge").textContent = t.s2Badge;
+      document.getElementById("s2Desc").textContent = t.s2Desc;
+      document.getElementById("pill1").textContent = t.pill1;
+      document.getElementById("pill2").textContent = t.pill2;
+      document.getElementById("pill3").textContent = t.pill3;
+      document.getElementById("mockAppInfo").textContent = t.mockAppInfo;
+      document.getElementById("mockMenuText").textContent = t.mockMenuText;
+      document.getElementById("s3Title").textContent = t.s3Title;
+      document.getElementById("s3Desc").textContent = t.s3Desc;
+      document.getElementById("s4Title").textContent = t.s4Title;
+      document.getElementById("s4Desc").textContent = t.s4Desc;
+      document.getElementById("s5Title").textContent = t.s5Title;
+      document.getElementById("s5Desc").textContent = t.s5Desc;
+      document.getElementById("s6Title").textContent = t.s6Title;
+      document.getElementById("s6Badge").textContent = t.s6Badge;
+      document.getElementById("s6Desc").textContent = t.s6Desc;
+      document.getElementById("safetyText").textContent = t.safety;
       document.getElementById("footerText").textContent = t.footer;
     }
 
-    document.getElementById("langToggle").addEventListener("click", () => {
-      applyLang(currentLang === "en" ? "ar" : "en");
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      applyLang(e.target.value);
     });
 
     // Always add a fresh cache-busting timestamp while preserving the build version param.
@@ -442,7 +960,7 @@
       }
     })();
 
-    applyLang(currentLang);
+    applyLang(detectInitialLang());
   </script>
 </body>
 </html>

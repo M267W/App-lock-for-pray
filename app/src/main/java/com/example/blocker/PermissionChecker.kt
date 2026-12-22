@@ -1,13 +1,13 @@
 package com.example.blocker
 
 import android.Manifest
-import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
+import android.os.Process
 import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
 import androidx.core.content.ContextCompat
 import com.example.data.PermissionStatus
 
@@ -22,14 +22,7 @@ object PermissionChecker {
         ) == PackageManager.PERMISSION_GRANTED
 
         val hasOverlay = Settings.canDrawOverlays(context)
-        val hasAccessibility = isAccessibilityServiceEnabled(context)
-        val hasNotifications = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(
-                context, Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-        } else {
-            true
-        }
+        val hasUsageAccess = isUsageAccessGranted(context)
 
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val ignoresBattery = pm?.isIgnoringBatteryOptimizations(context.packageName) ?: false
@@ -37,32 +30,32 @@ object PermissionChecker {
         return PermissionStatus(
             hasLocation = hasFine || hasCoarse,
             hasOverlay = hasOverlay,
-            hasAccessibility = hasAccessibility,
-            hasNotifications = hasNotifications,
+            hasUsageAccess = hasUsageAccess,
             ignoresBatteryOptimizations = ignoresBattery,
         )
     }
 
-    fun isAccessibilityServiceEnabled(context: Context): Boolean {
-        val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager ?: return false
-        val enabledServices = am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-        val expectedPkg = context.packageName
-        val expectedClass = AppBlockerAccessibilityService::class.java.name
-        if (enabledServices.any {
-                it.resolveInfo?.serviceInfo?.packageName == expectedPkg &&
-                    it.resolveInfo?.serviceInfo?.name == expectedClass
-            }
-        ) {
-            return true
+    fun isUsageAccessGranted(context: Context): Boolean {
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager ?: return false
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            appOps.unsafeCheckOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                context.packageName,
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            appOps.checkOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                context.packageName,
+            )
         }
-        val flatSetting = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-        val shortName = "$expectedPkg/.blocker.AppBlockerAccessibilityService"
-        val fullName = "$expectedPkg/$expectedClass"
-        return flatSetting.split(':').any {
-            it.equals(fullName, ignoreCase = true) || it.equals(shortName, ignoreCase = true)
+        return if (mode == AppOpsManager.MODE_DEFAULT) {
+            context.checkCallingOrSelfPermission(Manifest.permission.PACKAGE_USAGE_STATS) ==
+                PackageManager.PERMISSION_GRANTED
+        } else {
+            mode == AppOpsManager.MODE_ALLOWED
         }
     }
 }

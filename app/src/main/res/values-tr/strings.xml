@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">Salah Lock</string>
-    <string name="accessibility_service_label">Salah Lock Uygulama Engelleyici</string>
-    <string name="accessibility_service_description">Namaz vaktinde seçilen engelli bir uygulama açıldığında onay ekranını göstermek için algılar. Telefon, Ayarlar ve acil durum uygulamaları asla engellenmez.</string>
 
     <string name="nav_prayers">Namazlar</string>
     <string name="nav_apps">Uygulamalar</string>
@@ -87,10 +85,15 @@
     <string name="setup_step_location_desc">5 vakit namazı çevrimdışı olarak konumunuzdan hesaplar.</string>
     <string name="setup_step_overlay_title">Diğer uygulamaların üzerinde göster</string>
     <string name="setup_step_overlay_desc">Engellenen uygulamanın üzerinde tam ekran onay penceresi gösterir.</string>
-    <string name="setup_step_accessibility_title">Erişilebilirlik Hizmeti</string>
-    <string name="setup_step_accessibility_desc">Engelli bir uygulama açıldığında algılar. Telefon, Ayarlar ve acil durum hariçtir.</string>
-    <string name="setup_step_notifications_title">Sessiz durum bildirimi</string>
-    <string name="setup_step_notifications_desc">Uygulama kapansa veya telefon yeniden başlasa da çalışmayı sürdürür. Ses çalmaz.</string>
+    <string name="setup_step_restricted_title">Kısıtlanmış ayarlara izin ver</string>
+    <string name="setup_step_restricted_desc">Android aşağıdaki bir ayarı kilitlerse Uygulama bilgileri ekranını açın, sağ üstteki üç noktaya (⋮) dokunun ve Kısıtlanmış ayarlara izin ver seçeneğini seçin.</string>
+    <string name="setup_step_restricted_pill_1">Uygulama bilgileri</string>
+    <string name="setup_step_restricted_pill_2">Üç nokta</string>
+    <string name="setup_step_restricted_pill_3">Kısıtlı ayarlara izin ver</string>
+    <string name="setup_open_app_info">Uygulama bilgileri</string>
+    <string name="setup_android_13_badge">Android 13+</string>
+    <string name="setup_step_usage_title">Kullanım erişimi</string>
+    <string name="setup_step_usage_desc">Hangi uygulamanın açık olduğunu algılayıp namaz vaktinde seçilen uygulamaları engeller. Telefon, Ayarlar ve acil durum hariçtir.</string>
     <string name="setup_step_battery_title">Arka planda çalışmaya devam et</string>
     <string name="setup_step_battery_desc">Pil kısıtlamalarını kapatarak yeniden başlatmalarda koruma sağlar.</string>
     <string name="setup_grant_button">İzin Ver</string>
@@ -99,7 +102,7 @@
     <string name="setup_optional">Önerilen</string>
     <string name="setup_continue">Salah Lock\'u Başlat</string>
     <string name="setup_skip_for_now">Yine de devam et</string>
-    <string name="setup_safety_footer">Telefon, Ayarlar ve acil durum uygulamaları asla engellenmez.</string>
+    <string name="setup_safety_footer">Telefon, Ayarlar ve acil durum asla engellenmez. SMS veya bildirim izni istenmez.</string>
 
     <string name="notif_channel_name">Namaz Takibi (Sessiz)</string>
     <string name="notif_channel_desc">Salah Lock\'u çevrimdışı aktif tutan sessiz bildirim.</string>

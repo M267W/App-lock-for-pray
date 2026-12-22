@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">Salah Lock</string>
-    <string name="accessibility_service_label">Pemblokir Aplikasi Salah Lock</string>
-    <string name="accessibility_service_description">Mendeteksi saat aplikasi yang diblokir dibuka pada waktu shalat agar Salah Lock dapat menampilkan layar konfirmasi. Telepon, Pengaturan, dan aplikasi darurat tidak pernah diblokir.</string>
 
     <string name="nav_prayers">Shalat</string>
     <string name="nav_apps">Aplikasi</string>
@@ -87,10 +85,15 @@
     <string name="setup_step_location_desc">Menghitung 5 waktu shalat secara offline dari koordinat dan zona waktumu.</string>
     <string name="setup_step_overlay_title">Tampilkan di atas aplikasi lain</string>
     <string name="setup_step_overlay_desc">Menampilkan layar konfirmasi shalat penuh di atas aplikasi yang diblokir.</string>
-    <string name="setup_step_accessibility_title">Layanan Aksesibilitas</string>
-    <string name="setup_step_accessibility_desc">Mendeteksi pembukaan aplikasi yang diblokir. Telepon, Pengaturan, dan darurat dikecualikan.</string>
-    <string name="setup_step_notifications_title">Notifikasi status senyap</string>
-    <string name="setup_step_notifications_desc">Menjaga pemantauan tetap aktif setelah aplikasi ditutup atau ponsel di-restart tanpa suara.</string>
+    <string name="setup_step_restricted_title">Izinkan setelan terbatas</string>
+    <string name="setup_step_restricted_desc">Jika Android mengunci tombol di bawah, buka Info aplikasi, ketuk titik tiga (⋮) di pojok atas, lalu pilih Izinkan setelan terbatas.</string>
+    <string name="setup_step_restricted_pill_1">Info aplikasi</string>
+    <string name="setup_step_restricted_pill_2">Titik tiga</string>
+    <string name="setup_step_restricted_pill_3">Izinkan setelan terbatas</string>
+    <string name="setup_open_app_info">Buka Info aplikasi</string>
+    <string name="setup_android_13_badge">Android 13+</string>
+    <string name="setup_step_usage_title">Akses Penggunaan</string>
+    <string name="setup_step_usage_desc">Mendeteksi aplikasi yang sedang dibuka untuk memblokir pilihanmu saat waktu shalat. Telepon, Pengaturan, dan darurat dikecualikan.</string>
     <string name="setup_step_battery_title">Tetap berjalan di latar belakang</string>
     <string name="setup_step_battery_desc">Menghindari pembatasan baterai agar pemblokiran bertahan saat ponsel tidur atau dimulai ulang.</string>
     <string name="setup_grant_button">Izinkan</string>
@@ -99,7 +102,7 @@
     <string name="setup_optional">Disarankan</string>
     <string name="setup_continue">Mulai Gunakan Salah Lock</string>
     <string name="setup_skip_for_now">Lanjutkan saja</string>
-    <string name="setup_safety_footer">Telepon, Pengaturan, dan aplikasi darurat tidak pernah diblokir.</string>
+    <string name="setup_safety_footer">Telepon, Pengaturan, dan darurat tidak pernah diblokir. Tanpa izin SMS atau notifikasi.</string>
 
     <string name="notif_channel_name">Pemantauan Shalat (Senyap)</string>
     <string name="notif_channel_desc">Notifikasi senyap untuk menjaga Salah Lock tetap aktif secara offline.</string>

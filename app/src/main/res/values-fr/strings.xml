@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">Salah Lock</string>
-    <string name="accessibility_service_label">Bloqueur Salah Lock</string>
-    <string name="accessibility_service_description">Détecte l\'ouverture d\'une application bloquée pendant l\'heure de prière afin d\'afficher l\'écran de confirmation. Le téléphone, les paramètres et les urgences ne sont jamais bloqués.</string>
 
     <string name="nav_prayers">Prières</string>
     <string name="nav_apps">Applications</string>
@@ -87,10 +85,15 @@
     <string name="setup_step_location_desc">Calcule les 5 prières hors ligne selon votre position et votre fuseau horaire.</string>
     <string name="setup_step_overlay_title">Afficher sur d\'autres applis</string>
     <string name="setup_step_overlay_desc">Permet d\'afficher l\'écran plein format au-dessus des applications bloquées.</string>
-    <string name="setup_step_accessibility_title">Service d\'accessibilité</string>
-    <string name="setup_step_accessibility_desc">Détecte l\'ouverture d\'une application bloquée. Téléphone, Paramètres et urgences exclus.</string>
-    <string name="setup_step_notifications_title">Notification silencieuse</string>
-    <string name="setup_step_notifications_desc">Maintient la surveillance active après fermeture ou redémarrage, sans aucun son.</string>
+    <string name="setup_step_restricted_title">Autoriser les paramètres restreints</string>
+    <string name="setup_step_restricted_desc">Si Android bloque une option ci-dessous, ouvrez Infos sur l\'appli, touchez les trois points (⋮) en haut puis Autoriser les paramètres restreints.</string>
+    <string name="setup_step_restricted_pill_1">Infos appli</string>
+    <string name="setup_step_restricted_pill_2">Trois points</string>
+    <string name="setup_step_restricted_pill_3">Autoriser restreints</string>
+    <string name="setup_open_app_info">Infos appli</string>
+    <string name="setup_android_13_badge">Android 13+</string>
+    <string name="setup_step_usage_title">Accès aux données d\'utilisation</string>
+    <string name="setup_step_usage_desc">Vérifie quelle application est ouverte pour bloquer vos choix pendant la prière. Téléphone, Paramètres et urgences exclus.</string>
     <string name="setup_step_battery_title">Fonctionner en arrière-plan</string>
     <string name="setup_step_battery_desc">Évite que la batterie arrête le blocage en veille ou après redémarrage.</string>
     <string name="setup_grant_button">Autoriser</string>
@@ -99,7 +102,7 @@
     <string name="setup_optional">Recommandé</string>
     <string name="setup_continue">Utiliser Salah Lock</string>
     <string name="setup_skip_for_now">Continuer quand même</string>
-    <string name="setup_safety_footer">Téléphone, Paramètres et urgences ne sont jamais bloqués.</string>
+    <string name="setup_safety_footer">Téléphone, Paramètres et urgences ne sont jamais bloqués. Aucune permission SMS ni notification.</string>
 
     <string name="notif_channel_name">Suivi des prières (silencieux)</string>
     <string name="notif_channel_desc">Notification silencieuse gardant Salah Lock actif hors ligne.</string>

@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">Salah Lock</string>
-    <string name="accessibility_service_label">Bloqueador Salah Lock</string>
-    <string name="accessibility_service_description">Detecta cuando se abre una aplicación bloqueada durante la hora de oración para mostrar la pantalla de confirmación. Teléfono, Ajustes y emergencias nunca se bloquean.</string>
 
     <string name="nav_prayers">Oraciones</string>
     <string name="nav_apps">Apps</string>
@@ -87,10 +85,15 @@
     <string name="setup_step_location_desc">Calcula las 5 oraciones sin conexión según tus coordenadas y zona horaria.</string>
     <string name="setup_step_overlay_title">Mostrar sobre otras apps</string>
     <string name="setup_step_overlay_desc">Muestra la pantalla completa de confirmación sobre cualquier app bloqueada.</string>
-    <string name="setup_step_accessibility_title">Servicio de Accesibilidad</string>
-    <string name="setup_step_accessibility_desc">Detecta cuando abres una app bloqueada. Teléfono, Ajustes y emergencias excluidos.</string>
-    <string name="setup_step_notifications_title">Notificación silenciosa</string>
-    <string name="setup_step_notifications_desc">Mantiene la supervisión activa tras cerrar la app o reiniciar, sin ningún sonido.</string>
+    <string name="setup_step_restricted_title">Permitir ajustes restringidos</string>
+    <string name="setup_step_restricted_desc">Si Android bloquea un ajuste de abajo, abre Info de la app, toca los tres puntos (⋮) arriba y pulsa Permitir ajustes restringidos.</string>
+    <string name="setup_step_restricted_pill_1">Info de la app</string>
+    <string name="setup_step_restricted_pill_2">Tres puntos</string>
+    <string name="setup_step_restricted_pill_3">Permitir restringidos</string>
+    <string name="setup_open_app_info">Info de la app</string>
+    <string name="setup_android_13_badge">Android 13+</string>
+    <string name="setup_step_usage_title">Acceso de uso</string>
+    <string name="setup_step_usage_desc">Detecta qué app está abierta para bloquear tus elegidas en hora de oración. Teléfono, Ajustes y emergencias excluidos.</string>
     <string name="setup_step_battery_title">Seguir ejecutándose en segundo plano</string>
     <string name="setup_step_battery_desc">Evita restricciones de batería para sobrevivir al reposo y reinicios.</string>
     <string name="setup_grant_button">Conceder</string>
@@ -99,7 +102,7 @@
     <string name="setup_optional">Recomendado</string>
     <string name="setup_continue">Usar Salah Lock</string>
     <string name="setup_skip_for_now">Continuar de todos modos</string>
-    <string name="setup_safety_footer">Teléfono, Ajustes y emergencias nunca se bloquean.</string>
+    <string name="setup_safety_footer">Teléfono, Ajustes y emergencias nunca se bloquean. Sin permisos de SMS ni notificaciones.</string>
 
     <string name="notif_channel_name">Supervisión de oración (Silenciosa)</string>
     <string name="notif_channel_desc">Notificación silenciosa que mantiene Salah Lock activo sin conexión.</string>

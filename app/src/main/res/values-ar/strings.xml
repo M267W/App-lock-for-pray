@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">قفل الصلاة</string>
-    <string name="accessibility_service_label">حاجز تطبيقات قفل الصلاة</string>
-    <string name="accessibility_service_description">يكتشف فتح أحد التطبيقات المحظورة وقت الصلاة لعرض شاشة تأكيد الصلاة. لا يتم حظر الهاتف أو الإعدادات أو تطبيقات الطوارئ أبداً.</string>
 
     <string name="nav_prayers">الصلوات</string>
     <string name="nav_apps">التطبيقات</string>
@@ -87,10 +85,15 @@
     <string name="setup_step_location_desc">لحساب أوقات الصلوات الخمس بدون إنترنت وفق موقعك ومنطقتك الزمنية.</string>
     <string name="setup_step_overlay_title">العرض فوق التطبيقات الأخرى</string>
     <string name="setup_step_overlay_desc">يتيح عرض شاشة تأكيد الصلاة بملء الشاشة فوق أي تطبيق محظور.</string>
-    <string name="setup_step_accessibility_title">خدمة إمكانية الوصول</string>
-    <string name="setup_step_accessibility_desc">تكتشف عند فتح تطبيق محظور. الهاتف والإعدادات وتطبيقات الطوارئ مستثناة دائماً.</string>
-    <string name="setup_step_notifications_title">إشعار حالة صامت</string>
-    <string name="setup_step_notifications_desc">يبقي التطبيق نشطاً في الخلفية وبعد إعادة تشغيل الهاتف بدون أي صوت أو أذان.</string>
+    <string name="setup_step_restricted_title">السماح بالإعدادات المقيدة</string>
+    <string name="setup_step_restricted_desc">إذا منعك أندرويد من تفعيل أحد الخيارات بالأسفل، افتح معلومات التطبيق ثم اضغط على النقاط الثلاث (⋮) أعلى الشاشة ثم اختر السماح بالإعدادات المقيدة.</string>
+    <string name="setup_step_restricted_pill_1">معلومات التطبيق</string>
+    <string name="setup_step_restricted_pill_2">النقاط الثلاث</string>
+    <string name="setup_step_restricted_pill_3">السماح بالإعدادات المقيدة</string>
+    <string name="setup_open_app_info">فتح معلومات التطبيق</string>
+    <string name="setup_android_13_badge">أندرويد 13+</string>
+    <string name="setup_step_usage_title">الوصول إلى بيانات الاستخدام</string>
+    <string name="setup_step_usage_desc">يعرف التطبيق المفتوح لحظر التطبيقات المختارة وقت الصلاة. الهاتف والإعدادات وتطبيقات الطوارئ مستثناة دائماً.</string>
     <string name="setup_step_battery_title">العمل المستمر في الخلفية</string>
     <string name="setup_step_battery_desc">يستثني التطبيق من قيود البطارية ليواصل العمل بعد السكون أو إعادة التشغيل.</string>
     <string name="setup_grant_button">منح</string>
@@ -99,7 +102,7 @@
     <string name="setup_optional">مُوصى به</string>
     <string name="setup_continue">ابدأ استخدام قفل الصلاة</string>
     <string name="setup_skip_for_now">المتابعة على أي حال</string>
-    <string name="setup_safety_footer">الهاتف والإعدادات وتطبيقات الطوارئ لا تُحظر أبداً.</string>
+    <string name="setup_safety_footer">الهاتف والإعدادات وتطبيقات الطوارئ لا تُحظر أبداً، ولا نطلب أذونات الرسائل أو الإشعارات.</string>
 
     <string name="notif_channel_name">مراقبة الصلاة (صامت)</string>
     <string name="notif_channel_desc">إشعار حالة صامت لإبقاء قفل الصلاة نشطاً دون إنترنت.</string>

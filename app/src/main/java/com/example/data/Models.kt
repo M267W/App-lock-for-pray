@@ -116,12 +116,11 @@ data class InstalledAppItem(
 data class PermissionStatus(
     val hasLocation: Boolean = false,
     val hasOverlay: Boolean = false,
-    val hasAccessibility: Boolean = false,
-    val hasNotifications: Boolean = true,
+    val hasUsageAccess: Boolean = false,
     val ignoresBatteryOptimizations: Boolean = false,
 ) {
     val coreGranted: Boolean
-        get() = hasLocation && hasOverlay && hasAccessibility
+        get() = hasLocation && hasOverlay && hasUsageAccess
 }
 
 enum class AppThemeOption(
