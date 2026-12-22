@@ -14,7 +14,7 @@ private val Context.salahDataStore by preferencesDataStore(name = "salah_lock_pr
 
 class PreferencesStore(private val context: Context) {
 
-    // Fast synchronous mirror used by AccessibilityService on app launch events
+    // Fast synchronous mirror used by PrayerMonitorService (UsageStatsManager) on app checks
     private val fastPrefs = context.getSharedPreferences(FAST_PREFS_NAME, Context.MODE_PRIVATE)
 
     val settingsFlow: Flow<UserSettings> = context.salahDataStore.data.map { prefs ->
@@ -86,7 +86,7 @@ class PreferencesStore(private val context: Context) {
         fastPrefs.edit().putString(KEY_THEME.name, theme.key).commit()
     }
 
-    // Fast synchronous accessors for AccessibilityService & BroadcastReceivers
+    // Fast synchronous accessors for PrayerMonitorService & BroadcastReceivers
     fun getLanguageFast(): AppLanguage =
         AppLanguage.fromCode(fastPrefs.getString(KEY_LANGUAGE.name, AppLanguage.SYSTEM.code) ?: AppLanguage.SYSTEM.code)
 
