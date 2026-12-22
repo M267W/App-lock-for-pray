@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1B4332" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>SalahLock — Prayer-Time App Blocker</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -272,13 +275,13 @@
     <section class="hero">
       <img src="icon.png" alt="SalahLock" class="app-icon" />
       <h1 id="appTitle">SalahLock</h1>
-      <span id="versionBadge" class="version-badge">v1.1</span>
+      <span id="versionBadge" class="version-badge">v1.2</span>
       <p id="appTagline" class="tagline">Pause distractions until you pray</p>
       <p id="appDesc" class="description">
         A calm Android app that calculates the five daily prayer times offline using your GPS location and blocks your selected apps until you confirm you prayed. Silent mode only — no adhan or sounds.
       </p>
 
-      <a id="downloadBtn" class="download-btn" href="SalahLock.apk" download>
+      <a id="downloadBtn" class="download-btn" href="SalahLock.apk?v=1.2" download="SalahLock.apk">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12"></path>
           <path d="m7 10 5 5 5-5"></path>
@@ -407,7 +410,23 @@
       applyLang(currentLang === "en" ? "ar" : "en");
     });
 
-    // Keep Download APK pointing directly to docs/SalahLock.apk (auto-updated by GitHub Actions).
+    // Always add a fresh cache-busting timestamp while preserving the build version param.
+    (function configureDownloadLink() {
+      const downloadBtn = document.getElementById("downloadBtn");
+      const rawHref = downloadBtn.getAttribute("href") || "SalahLock.apk?v=1.2";
+      const [apkPath, apkQuery = ""] = rawHref.split("?");
+      const baseParams = new URLSearchParams(apkQuery);
+
+      function refreshDownloadUrl() {
+        const params = new URLSearchParams(baseParams);
+        params.set("t", String(Date.now()));
+        downloadBtn.setAttribute("href", `${apkPath}?${params.toString()}`);
+      }
+
+      refreshDownloadUrl();
+      downloadBtn.addEventListener("click", refreshDownloadUrl);
+    })();
+
     // Show repository link when hosted on GitHub Pages.
     (function configureRepoLink() {
       const host = window.location.hostname;
