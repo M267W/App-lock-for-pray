@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -52,6 +53,7 @@ import com.example.data.PreferencesStore
 import com.example.ui.SalahLockViewModel
 import com.example.ui.screens.AppsScreen
 import com.example.ui.screens.PrayersScreen
+import com.example.ui.screens.QiblaScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SetupScreen
 import com.example.ui.screens.ThemeScreen
@@ -78,6 +80,7 @@ class MainActivity : ComponentActivity() {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             var selectedTab by rememberSaveable { mutableIntStateOf(0) }
             var showThemeScreen by rememberSaveable { mutableStateOf(false) }
+            var showQiblaScreen by rememberSaveable { mutableStateOf(false) }
             var confirmModalPending by remember { mutableStateOf<PendingPrayerState?>(null) }
 
             val lifecycleOwner = LocalLifecycleOwner.current
@@ -111,6 +114,18 @@ class MainActivity : ComponentActivity() {
                             },
                             onGoHome = { confirmModalPending = null },
                         )
+                    } else if (showQiblaScreen) {
+                        Scaffold(
+                            contentWindowInsets = WindowInsets.safeDrawing,
+                            containerColor = MaterialTheme.colorScheme.background,
+                        ) { innerPadding ->
+                            QiblaScreen(
+                                state = state,
+                                onRefreshLocation = viewModel::fetchGpsLocation,
+                                onBack = { showQiblaScreen = false },
+                                modifier = Modifier.padding(innerPadding),
+                            )
+                        }
                     } else if (showThemeScreen) {
                         Scaffold(
                             contentWindowInsets = WindowInsets.safeDrawing,
@@ -161,6 +176,7 @@ class MainActivity : ComponentActivity() {
                             bottomBar = {
                                 NavigationBar(
                                     containerColor = MaterialTheme.colorScheme.surface,
+                                    tonalElevation = 4.dp,
                                 ) {
                                     tabs.forEachIndexed { index, tab ->
                                         val selected = selectedTab == index
@@ -199,6 +215,7 @@ class MainActivity : ComponentActivity() {
                                         onRefreshLocation = viewModel::fetchGpsLocation,
                                         onOpenSetup = viewModel::openSetupGuide,
                                         onOpenAppsTab = { selectedTab = 1 },
+                                        onOpenQibla = { showQiblaScreen = true },
                                         onRequestConfirmPrayer = { confirmModalPending = it },
                                     )
                                     1 -> AppsScreen(

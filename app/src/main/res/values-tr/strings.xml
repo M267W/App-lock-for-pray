@@ -121,4 +121,13 @@
     <string name="theme_teal">Camgöbeği</string>
     <string name="theme_orange">Turuncu</string>
     <string name="theme_dark_gray">Koyu Gri</string>
+
+    <string name="qibla_title">Kıble</string>
+    <string name="qibla_subtitle">Kâbe yönü</string>
+    <string name="qibla_angle_label">Kıble Açısı</string>
+    <string name="qibla_distance_label">Kâbe Mesafesi</string>
+    <string name="qibla_distance_km">%1$s km</string>
+    <string name="qibla_aligned_message">Kıbleye dönüksünüz</string>
+    <string name="qibla_calibrate_hint">Pusula doğruluğu düşük. Kalibre etmek için telefonunuzu 8 şeklinde hareket ettirin.</string>
+    <string name="qibla_no_sensor">Telefonunuzda canlı Kıble yönünü gösterecek pusula sensörü yok.</string>
 </resources>

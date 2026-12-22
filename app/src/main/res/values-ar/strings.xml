@@ -121,4 +121,13 @@
     <string name="theme_teal">أزرق مخضر</string>
     <string name="theme_orange">برتقالي</string>
     <string name="theme_dark_gray">رمادي داكن</string>
+
+    <string name="qibla_title">القبلة</string>
+    <string name="qibla_subtitle">اتجاه الكعبة المشرفة</string>
+    <string name="qibla_angle_label">زاوية القبلة</string>
+    <string name="qibla_distance_label">المسافة إلى الكعبة</string>
+    <string name="qibla_distance_km">%1$s كم</string>
+    <string name="qibla_aligned_message">أنت متجه نحو القبلة</string>
+    <string name="qibla_calibrate_hint">دقة البوصلة منخفضة. حرّك هاتفك على شكل رقم 8 للمعايرة.</string>
+    <string name="qibla_no_sensor">هاتفك لا يحتوي على مستشعر بوصلة لعرض اتجاه القبلة مباشرة.</string>
 </resources>

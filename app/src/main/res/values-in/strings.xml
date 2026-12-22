@@ -121,4 +121,13 @@
     <string name="theme_teal">Toska</string>
     <string name="theme_orange">Oranye</string>
     <string name="theme_dark_gray">Abu-abu Gelap</string>
+
+    <string name="qibla_title">Kiblat</string>
+    <string name="qibla_subtitle">Arah menuju Ka\'bah</string>
+    <string name="qibla_angle_label">Sudut Kiblat</string>
+    <string name="qibla_distance_label">Jarak ke Ka\'bah</string>
+    <string name="qibla_distance_km">%1$s km</string>
+    <string name="qibla_aligned_message">Menghadap Kiblat</string>
+    <string name="qibla_calibrate_hint">Akurasi kompas rendah. Gerakkan ponsel membentuk angka 8 untuk kalibrasi.</string>
+    <string name="qibla_no_sensor">Ponsel Anda tidak memiliki sensor kompas untuk menampilkan arah Kiblat langsung.</string>
 </resources>

@@ -121,4 +121,13 @@
     <string name="theme_teal">Turquoise</string>
     <string name="theme_orange">Orange</string>
     <string name="theme_dark_gray">Gris foncé</string>
+
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_subtitle">Direction vers la Kaaba</string>
+    <string name="qibla_angle_label">Angle de la Qibla</string>
+    <string name="qibla_distance_label">Distance à la Kaaba</string>
+    <string name="qibla_distance_km">%1$s km</string>
+    <string name="qibla_aligned_message">Face à la Qibla</string>
+    <string name="qibla_calibrate_hint">Précision faible. Bougez votre téléphone en forme de 8 pour calibrer.</string>
+    <string name="qibla_no_sensor">Votre téléphone n\'a pas de capteur boussole pour afficher la Qibla en direct.</string>
 </resources>

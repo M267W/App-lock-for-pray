@@ -7,11 +7,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,8 +21,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -33,6 +33,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -49,6 +51,7 @@ import com.example.data.PendingPrayerState
 import com.example.data.PreferencesStore
 import com.example.data.SalahLockRepository
 import com.example.service.PrayerMonitorService
+import com.example.ui.theme.LocalSalahThemeExtras
 import com.example.ui.theme.SalahLockTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -59,8 +62,8 @@ import kotlinx.coroutines.withContext
  * 1) Fallback when Display Over Other Apps permission is temporarily unavailable
  * 2) Safe preview launched from Settings
  *
- * Pressing Back, "Go to Home", or "Open Phone" always lets the user leave immediately
- * while keeping blocked apps blocked until "I swear I prayed" is tapped.
+ * Pressing Back or "Go to Home" always returns to Home while keeping blocked apps
+ * blocked until "I swear I prayed" is tapped. Phone/Dialer remains unblocked.
  */
 class BlockOverlayActivity : ComponentActivity() {
 
@@ -90,14 +93,6 @@ class BlockOverlayActivity : ComponentActivity() {
                 }
                 runCatching { startActivity(homeIntent) }
             }
-            finish()
-        }
-
-        val openPhoneAndFinish: () -> Unit = {
-            val dialIntent = Intent(Intent.ACTION_DIAL).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            runCatching { startActivity(dialIntent) }
             finish()
         }
 
@@ -157,7 +152,6 @@ class BlockOverlayActivity : ComponentActivity() {
                                 }
                             },
                             onGoHome = goHomeAndFinish,
-                            onOpenPhone = openPhoneAndFinish,
                         )
                     }
                 }
@@ -183,9 +177,9 @@ fun BlockConfirmationContent(
     buttonEnabled: Boolean,
     onConfirm: () -> Unit,
     onGoHome: (() -> Unit)? = null,
-    onOpenPhone: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val extras = LocalSalahThemeExtras.current
     val goHomeAction: () -> Unit = onGoHome ?: {
         val homeIntent = Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_HOME)
@@ -193,111 +187,99 @@ fun BlockConfirmationContent(
         }
         runCatching { context.startActivity(homeIntent) }
     }
-    val openPhoneAction: () -> Unit = onOpenPhone ?: {
-        val dialIntent = Intent(Intent.ACTION_DIAL).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-        runCatching { context.startActivity(dialIntent) }
-    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.surfaceVariant,
+                    )
+                )
+            )
+            .safeDrawingPadding()
+            .padding(horizontal = 24.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(horizontal = 28.dp, vertical = 48.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            shadowElevation = 6.dp,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(
-                text = prayerName,
-                style = MaterialTheme.typography.displayLarge.copy(
-                    fontSize = 42.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = stringResource(R.string.overlay_swear_prompt),
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.Normal,
-                ),
-                color = MaterialTheme.colorScheme.onBackground,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(modifier = Modifier.height(44.dp))
-
-            Button(
-                onClick = onConfirm,
-                enabled = buttonEnabled,
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(58.dp)
-                    .testTag("confirm_prayer_swear_button"),
+                    .padding(horizontal = 26.dp, vertical = 36.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = stringResource(R.string.overlay_swear_button),
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    text = prayerName,
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = 38.sp,
                         fontWeight = FontWeight.Bold,
                     ),
+                    color = extras.primaryDeep,
                     textAlign = TextAlign.Center,
                 )
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                FilledTonalButton(
-                    onClick = goHomeAction,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.primary,
+                Text(
+                    text = stringResource(R.string.overlay_swear_prompt),
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Normal,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+
+                Spacer(modifier = Modifier.height(34.dp))
+
+                Button(
+                    onClick = onConfirm,
+                    enabled = buttonEnabled,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = Color.White,
                     ),
                     modifier = Modifier
-                        .weight(1f)
-                        .height(50.dp)
-                        .testTag("overlay_go_home_button"),
+                        .fillMaxWidth()
+                        .height(58.dp)
+                        .testTag("confirm_prayer_swear_button"),
                 ) {
                     Text(
-                        text = stringResource(R.string.overlay_go_home),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        text = stringResource(R.string.overlay_swear_button),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                        ),
                         textAlign = TextAlign.Center,
                     )
                 }
 
-                FilledTonalButton(
-                    onClick = openPhoneAction,
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Button(
+                    onClick = goHomeAction,
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
+                    colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.primary,
+                        contentColor = extras.primaryDeep,
                     ),
                     modifier = Modifier
-                        .weight(1f)
-                        .height(50.dp)
-                        .testTag("overlay_open_phone_button"),
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("overlay_go_home_button"),
                 ) {
                     Text(
-                        text = stringResource(R.string.overlay_open_phone),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        text = stringResource(R.string.overlay_go_home),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         textAlign = TextAlign.Center,
                     )
                 }

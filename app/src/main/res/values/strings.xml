@@ -132,4 +132,14 @@
     <string name="theme_teal">Teal</string>
     <string name="theme_orange">Orange</string>
     <string name="theme_dark_gray">Dark Gray</string>
+
+    <!-- Qibla compass -->
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_subtitle">Direction to the Kaaba</string>
+    <string name="qibla_angle_label">Qibla Angle</string>
+    <string name="qibla_distance_label">Distance to Kaaba</string>
+    <string name="qibla_distance_km">%1$s km</string>
+    <string name="qibla_aligned_message">Facing Qibla</string>
+    <string name="qibla_calibrate_hint">Compass accuracy is low. Move your phone in a figure-8 motion to calibrate.</string>
+    <string name="qibla_no_sensor">Your phone does not have a compass sensor to show the live Qibla direction.</string>
 </resources>

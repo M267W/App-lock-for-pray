@@ -40,15 +40,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.example.R
 import com.example.data.InstalledAppItem
 import com.example.ui.MainUiState
+import com.example.ui.theme.LocalSalahThemeExtras
 
 @Composable
 fun AppsScreen(
@@ -59,13 +62,13 @@ fun AppsScreen(
     onClearAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val extras = LocalSalahThemeExtras.current
     val filteredApps = remember(state.installedApps, state.searchQuery) {
         val q = state.searchQuery.trim().lowercase()
         val list = if (q.isEmpty()) state.installedApps
         else state.installedApps.filter {
             it.appName.lowercase().contains(q) || it.packageName.lowercase().contains(q)
         }
-        // Keep checked apps near the top for easy scanning
         list.sortedWith(compareByDescending<InstalledAppItem> { it.isBlocked }.thenBy { it.appName.lowercase() })
     }
 
@@ -76,42 +79,59 @@ fun AppsScreen(
     ) {
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
+        // Subtle gradient header card
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            shadowElevation = 3.dp,
+            color = Color.Transparent,
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.apps_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = stringResource(R.string.apps_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (state.blockedCount > 0) {
-                TextButton(
-                    onClick = onClearAll,
-                    modifier = Modifier.testTag("clear_blocked_apps_button"),
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(extras.headerGradient)
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = stringResource(R.string.apps_clear_selection),
-                        style = MaterialTheme.typography.labelMedium,
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.apps_title),
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White,
+                        )
+                        Text(
+                            text = stringResource(R.string.apps_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.88f),
+                        )
+                    }
+                    if (state.blockedCount > 0) {
+                        TextButton(
+                            onClick = onClearAll,
+                            modifier = Modifier.testTag("clear_blocked_apps_button"),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.apps_clear_selection),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = Color.White,
+                            )
+                        }
+                    }
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Safety banner confirming Phone, Settings, and emergency apps are protected
+        // Safety banner tinted with chosen theme
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
@@ -128,7 +148,7 @@ fun AppsScreen(
                 Text(
                     text = stringResource(R.string.apps_safe_notice),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
         }
@@ -144,6 +164,7 @@ fun AppsScreen(
                 Icon(
                     imageVector = Icons.Outlined.Search,
                     contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             },
             trailingIcon = {
@@ -152,6 +173,7 @@ fun AppsScreen(
                         Icon(
                             imageVector = Icons.Outlined.Clear,
                             contentDescription = "Clear",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -170,11 +192,17 @@ fun AppsScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Text(
-            text = stringResource(R.string.apps_select_count, state.blockedCount),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Text(
+                text = stringResource(R.string.apps_select_count, state.blockedCount),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -184,7 +212,7 @@ fun AppsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -200,7 +228,7 @@ fun AppsScreen(
                         Icon(
                             imageVector = Icons.Outlined.Apps,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(40.dp),
                         )
                         Text(
@@ -248,13 +276,14 @@ private fun AppCheckboxRow(
 
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = if (app.isBlocked) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+        color = if (app.isBlocked) MaterialTheme.colorScheme.primaryContainer
         else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            width = 1.dp,
-            color = if (app.isBlocked) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+            width = if (app.isBlocked) 1.5.dp else 1.dp,
+            color = if (app.isBlocked) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
             else MaterialTheme.colorScheme.outline,
         ),
+        shadowElevation = 1.dp,
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onToggle(!app.isBlocked) }
@@ -286,7 +315,7 @@ private fun AppCheckboxRow(
                     Icon(
                         imageVector = Icons.Outlined.Apps,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -313,7 +342,8 @@ private fun AppCheckboxRow(
                 onCheckedChange = onToggle,
                 colors = CheckboxDefaults.colors(
                     checkedColor = MaterialTheme.colorScheme.primary,
-                    checkmarkColor = MaterialTheme.colorScheme.onPrimary,
+                    checkmarkColor = Color.White,
+                    uncheckedColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
                 ),
             )
         }

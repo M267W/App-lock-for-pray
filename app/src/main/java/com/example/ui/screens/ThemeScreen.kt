@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.AppThemeOption
+import com.example.ui.theme.LocalSalahThemeExtras
 
 @Composable
 fun ThemeScreen(
@@ -46,55 +47,73 @@ fun ThemeScreen(
     modifier: Modifier = Modifier,
 ) {
     BackHandler { onBack() }
+    val extras = LocalSalahThemeExtras.current
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // Gradient header showing chosen theme live
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            shadowElevation = 3.dp,
+            color = Color.Transparent,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.testTag("theme_back_button"),
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(extras.headerGradient)
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.onBackground,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.testTag("theme_back_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White,
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = stringResource(R.string.settings_theme_title),
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White,
+                        )
+                        Text(
+                            text = stringResource(R.string.theme_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.88f),
+                        )
+                    }
+                }
             }
-            Text(
-                text = stringResource(R.string.settings_theme_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
         }
 
-        Text(
-            text = stringResource(R.string.theme_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(2.dp))
 
         AppThemeOption.entries.forEach { option ->
             val isSelected = option == selectedTheme
             val swatchColor = Color(option.primaryHex)
+            val swatchTint = Color(option.surfaceVariantHex)
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(18.dp),
+                color = if (isSelected) swatchTint else MaterialTheme.colorScheme.surface,
                 border = BorderStroke(
                     width = if (isSelected) 2.dp else 1.dp,
                     color = if (isSelected) swatchColor else MaterialTheme.colorScheme.outline,
                 ),
+                shadowElevation = if (isSelected) 3.dp else 1.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onSelectTheme(option) }
@@ -109,7 +128,7 @@ fun ThemeScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(42.dp)
                             .clip(CircleShape)
                             .background(swatchColor),
                         contentAlignment = Alignment.Center,
@@ -129,7 +148,7 @@ fun ThemeScreen(
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         ),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (isSelected) Color(option.deepHex) else MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
                 }

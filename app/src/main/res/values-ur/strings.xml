@@ -121,4 +121,13 @@
     <string name="theme_teal">فیروزی</string>
     <string name="theme_orange">نارنجی</string>
     <string name="theme_dark_gray">گہرا سرمئی</string>
+
+    <string name="qibla_title">قبلہ</string>
+    <string name="qibla_subtitle">کعبہ کی سمت</string>
+    <string name="qibla_angle_label">قبلہ زاویہ</string>
+    <string name="qibla_distance_label">کعبہ تک فاصلہ</string>
+    <string name="qibla_distance_km">%1$s کلومیٹر</string>
+    <string name="qibla_aligned_message">قبلہ کی طرف رخ ہے</string>
+    <string name="qibla_calibrate_hint">کمپاس کی درستگی کم ہے۔ کیلیبریٹ کرنے کے لیے فون کو 8 کی شکل میں گھمائیں۔</string>
+    <string name="qibla_no_sensor">آپ کے فون میں قبلہ کی براہِ راست سمت دکھانے کے لیے کمپاس سینسر نہیں ہے۔</string>
 </resources>
