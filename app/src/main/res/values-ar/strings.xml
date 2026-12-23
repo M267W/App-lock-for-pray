@@ -92,6 +92,9 @@
     <string name="setup_step_restricted_pill_3">السماح بالإعدادات المقيدة</string>
     <string name="setup_open_app_info">فتح معلومات التطبيق</string>
     <string name="setup_android_13_badge">أندرويد 13+</string>
+    <string name="accessibility_service_description">يرصد فتح التطبيقات المحظورة فورياً وقت الصلاة لعرض شاشة التأكيد. الهاتف والإعدادات وتطبيقات الطوارئ لا تُحظر أبداً.</string>
+    <string name="setup_step_accessibility_title">خدمة إمكانية الوصول</string>
+    <string name="setup_step_accessibility_desc">ترصد فتح التطبيقات المحظورة فوراً وقت الصلاة لإبقائها مقفلة حتى تؤكد صلاتك. الهاتف والإعدادات وتطبيقات الطوارئ مستثناة دائماً.</string>
     <string name="setup_step_usage_title">الوصول إلى بيانات الاستخدام</string>
     <string name="setup_step_usage_desc">يعرف التطبيق المفتوح لحظر التطبيقات المختارة وقت الصلاة. الهاتف والإعدادات وتطبيقات الطوارئ مستثناة دائماً.</string>
     <string name="setup_step_battery_title">العمل المستمر في الخلفية</string>

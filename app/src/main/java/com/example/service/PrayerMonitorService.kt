@@ -16,6 +16,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.example.MainActivity
 import com.example.R
+import com.example.blocker.AppBlockerAccessibilityService
 import com.example.blocker.BlockOverlayActivity
 import com.example.blocker.ForegroundAppDetector
 import com.example.blocker.OverlayController
@@ -36,10 +37,11 @@ import kotlinx.coroutines.launch
 
 /**
  * Silent persistent foreground service.
- * Tracks prayer start times AND monitors the foreground app via UsageStatsManager
- * to show the blocking overlay ONLY when a selected blocked app is open.
+ * Tracks prayer start times and cooperates with [AppBlockerAccessibilityService] (instant
+ * primary detector) with [ForegroundAppDetector] (UsageStatsManager) as fallback if
+ * Accessibility is not yet enabled/connected.
  *
- * - NEVER uses Accessibility Service.
+ * - Shares a single [OverlayController] instance with [AppBlockerAccessibilityService].
  * - NEVER requests SMS or POST_NOTIFICATIONS permissions.
  * - NEVER plays any sound, adhan, or vibration.
  * - Survives app restarts and phone reboots via BootReceiver.
@@ -82,7 +84,7 @@ class PrayerMonitorService : Service() {
     override fun onCreate() {
         super.onCreate()
         repository = SalahLockRepository(applicationContext)
-        overlayController = OverlayController(applicationContext)
+        overlayController = OverlayController.getInstance(applicationContext)
         foregroundDetector = ForegroundAppDetector(applicationContext)
         protectedPackages = SystemSafetyFilter.getProtectedPackages(applicationContext)
         lastProtectedRefreshMs = System.currentTimeMillis()
@@ -164,7 +166,19 @@ class PrayerMonitorService : Service() {
                     continue
                 }
 
-                if (!PermissionChecker.isUsageAccessGranted(applicationContext)) {
+                val now = System.currentTimeMillis()
+                if (now - lastProtectedRefreshMs > PROTECTED_REFRESH_MS) {
+                    protectedPackages = SystemSafetyFilter.getProtectedPackages(applicationContext)
+                    lastProtectedRefreshMs = now
+                }
+
+                // When Accessibility Service is connected, it is the single authoritative 0ms detector.
+                // Never poll UsageStatsManager concurrently to avoid stale-event flicker races.
+                val fgPkg: String? = if (AppBlockerAccessibilityService.isServiceConnected) {
+                    AppBlockerAccessibilityService.lastForegroundPackage
+                } else if (PermissionChecker.isUsageAccessGranted(applicationContext)) {
+                    runCatching { foregroundDetector.getForegroundApp()?.packageName }.getOrNull()
+                } else {
                     if (overlayController.isShowing()) {
                         overlayController.hide()
                     }
@@ -172,18 +186,10 @@ class PrayerMonitorService : Service() {
                     continue
                 }
 
-                val now = System.currentTimeMillis()
-                if (now - lastProtectedRefreshMs > PROTECTED_REFRESH_MS) {
-                    protectedPackages = SystemSafetyFilter.getProtectedPackages(applicationContext)
-                    lastProtectedRefreshMs = now
-                }
-
-                val fg = runCatching { foregroundDetector.getForegroundApp() }.getOrNull()
-                if (fg != null) {
-                    val pkg = fg.packageName
-                    val isProtected = SystemSafetyFilter.isProtected(pkg, protectedPackages)
+                if (fgPkg != null) {
+                    val isProtected = SystemSafetyFilter.isProtected(fgPkg, protectedPackages)
                     val blocked = repository.prefs.getBlockedPackagesFast()
-                    val isBlockedApp = !isProtected && (pkg in blocked)
+                    val isBlockedApp = !isProtected && (fgPkg in blocked)
 
                     if (isBlockedApp) {
                         val shownAsOverlay = overlayController.show(pending)

@@ -92,6 +92,9 @@
     <string name="setup_step_restricted_pill_3">Kısıtlı ayarlara izin ver</string>
     <string name="setup_open_app_info">Uygulama bilgileri</string>
     <string name="setup_android_13_badge">Android 13+</string>
+    <string name="accessibility_service_description">Namaz vaktinde engellenen bir uygulamanın açıldığını anında algılar ve onay ekranını gösterir. Telefon, Ayarlar ve acil durum asla engellenmez.</string>
+    <string name="setup_step_accessibility_title">Erişilebilirlik hizmeti</string>
+    <string name="setup_step_accessibility_desc">Namaz vaktinde engellenen uygulamaları anında algılar ve onaylayana kadar kilitli tutar. Telefon, Ayarlar ve acil durum hariçtir.</string>
     <string name="setup_step_usage_title">Kullanım erişimi</string>
     <string name="setup_step_usage_desc">Hangi uygulamanın açık olduğunu algılayıp namaz vaktinde seçilen uygulamaları engeller. Telefon, Ayarlar ve acil durum hariçtir.</string>
     <string name="setup_step_battery_title">Arka planda çalışmaya devam et</string>

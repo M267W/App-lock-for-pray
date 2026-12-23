@@ -28,7 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.AccessibilityNew
 import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationOn
@@ -132,7 +132,7 @@ fun SetupScreen(
             icon = Icons.Outlined.SettingsApplications,
             title = stringResource(R.string.setup_step_restricted_title),
             description = stringResource(R.string.setup_step_restricted_desc),
-            granted = permissions.hasUsageAccess && permissions.hasOverlay,
+            granted = permissions.hasAccessibility && permissions.hasOverlay,
             buttonLabel = stringResource(R.string.setup_open_app_info),
             badgeText = stringResource(R.string.setup_android_13_badge),
             testTag = "open_app_info_button",
@@ -194,23 +194,17 @@ fun SetupScreen(
             },
         )
 
-        // Step 3: Usage Access (UsageStatsManager)
+        // Step 3: Accessibility Service (instant foreground app detection)
         PermissionStepCard(
             stepNumber = 3,
-            icon = Icons.Outlined.BarChart,
-            title = stringResource(R.string.setup_step_usage_title),
-            description = stringResource(R.string.setup_step_usage_desc),
-            granted = permissions.hasUsageAccess,
+            icon = Icons.Outlined.AccessibilityNew,
+            title = stringResource(R.string.setup_step_accessibility_title),
+            description = stringResource(R.string.setup_step_accessibility_desc),
+            granted = permissions.hasAccessibility,
             buttonLabel = stringResource(R.string.setup_open_settings),
-            testTag = "grant_usage_access_button",
+            testTag = "grant_accessibility_button",
             onClick = {
-                val appScopedIntent = Intent(
-                    Settings.ACTION_USAGE_ACCESS_SETTINGS,
-                    Uri.parse("package:${context.packageName}"),
-                )
-                runCatching { context.startActivity(appScopedIntent) }.onFailure {
-                    runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
-                }
+                runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
             },
         )
 

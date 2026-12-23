@@ -92,6 +92,9 @@
     <string name="setup_step_restricted_pill_3">Permitir restringidos</string>
     <string name="setup_open_app_info">Info de la app</string>
     <string name="setup_android_13_badge">Android 13+</string>
+    <string name="accessibility_service_description">Detecta al instante cuando se abre una app bloqueada durante una oración pendiente para mostrar la confirmación. Teléfono, Ajustes y emergencias nunca se bloquean.</string>
+    <string name="setup_step_accessibility_title">Servicio de Accesibilidad</string>
+    <string name="setup_step_accessibility_desc">Detecta las apps bloqueadas al instante durante la oración hasta que confirmes. Teléfono, Ajustes y emergencias siempre están excluidos.</string>
     <string name="setup_step_usage_title">Acceso de uso</string>
     <string name="setup_step_usage_desc">Detecta qué app está abierta para bloquear tus elegidas en hora de oración. Teléfono, Ajustes y emergencias excluidos.</string>
     <string name="setup_step_battery_title">Seguir ejecutándose en segundo plano</string>

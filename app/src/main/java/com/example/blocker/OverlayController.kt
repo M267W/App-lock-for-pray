@@ -419,5 +419,13 @@ class OverlayController(private val context: Context) {
 
     companion object {
         const val OVERLAY_TAG = "salah_lock_overlay_window"
+
+        @Volatile
+        private var instance: OverlayController? = null
+
+        fun getInstance(context: Context): OverlayController =
+            instance ?: synchronized(this) {
+                instance ?: OverlayController(context.applicationContext).also { instance = it }
+            }
     }
 }

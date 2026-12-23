@@ -92,6 +92,9 @@
     <string name="setup_step_restricted_pill_3">محدود سیٹنگز کی اجازت دیں</string>
     <string name="setup_open_app_info">ایپ معلومات کھولیں</string>
     <string name="setup_android_13_badge">اینڈرائیڈ 13+</string>
+    <string name="accessibility_service_description">نماز کے وقت بلاک شدہ ایپ کے کھلنے کا فوراً پتہ لگا کر تصدیقی اسکرین دکھاتی ہے۔ فون، سیٹنگز اور ایمرجنسی ایپس کبھی بلاک نہیں ہوتیں۔</string>
+    <string name="setup_step_accessibility_title">ایکسیسبیلٹی سروس</string>
+    <string name="setup_step_accessibility_desc">نماز کے وقت بلاک شدہ ایپس کا فوراً پتہ لگاتی ہے تاکہ آپ کی تصدیق تک وہ بند رہیں۔ فون، سیٹنگز اور ایمرجنسی ایپس محفوظ ہیں۔</string>
     <string name="setup_step_usage_title">استعمال تک رسائی (Usage Access)</string>
     <string name="setup_step_usage_desc">نماز کے وقت منتخب ایپس کھلنے کا پتہ لگاتا ہے۔ فون، سیٹنگز اور ایمرجنسی ایپس ہمیشہ محفوظ ہیں۔</string>
     <string name="setup_step_battery_title">پس منظر میں فعال رکھیں</string>

@@ -100,6 +100,9 @@
     <string name="setup_step_restricted_pill_3">Allow restricted settings</string>
     <string name="setup_open_app_info">Open App info</string>
     <string name="setup_android_13_badge">Android 13+</string>
+    <string name="accessibility_service_description">Detects when a selected blocked app is opened during a pending prayer so Salah Lock can show the confirmation prompt immediately. Phone, Settings, and emergency apps are never blocked.</string>
+    <string name="setup_step_accessibility_title">Accessibility Service</string>
+    <string name="setup_step_accessibility_desc">Detects blocked apps instantly during prayer times so they stay locked until you confirm you prayed. Phone, Settings, and emergency apps are always excluded.</string>
     <string name="setup_step_usage_title">Usage Access</string>
     <string name="setup_step_usage_desc">Checks which app is open so selected apps are blocked during prayer times. Phone, Settings, and emergency apps are always excluded.</string>
     <string name="setup_step_battery_title">Keep running in background</string>

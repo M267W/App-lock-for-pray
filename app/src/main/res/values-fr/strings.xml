@@ -92,6 +92,9 @@
     <string name="setup_step_restricted_pill_3">Autoriser restreints</string>
     <string name="setup_open_app_info">Infos appli</string>
     <string name="setup_android_13_badge">Android 13+</string>
+    <string name="accessibility_service_description">Détecte instantanément l\'ouverture d\'une application bloquée pendant une prière en attente. Téléphone, Paramètres et urgences ne sont jamais bloqués.</string>
+    <string name="setup_step_accessibility_title">Service d\'accessibilité</string>
+    <string name="setup_step_accessibility_desc">Détecte immédiatement les applications bloquées pendant l\'heure de prière jusqu\'à votre confirmation. Téléphone, Paramètres et urgences exclus.</string>
     <string name="setup_step_usage_title">Accès aux données d\'utilisation</string>
     <string name="setup_step_usage_desc">Vérifie quelle application est ouverte pour bloquer vos choix pendant la prière. Téléphone, Paramètres et urgences exclus.</string>
     <string name="setup_step_battery_title">Fonctionner en arrière-plan</string>

@@ -22,6 +22,7 @@ object PermissionChecker {
         ) == PackageManager.PERMISSION_GRANTED
 
         val hasOverlay = Settings.canDrawOverlays(context)
+        val hasAccessibility = AppBlockerAccessibilityService.isEnabled(context)
         val hasUsageAccess = isUsageAccessGranted(context)
 
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
@@ -30,6 +31,7 @@ object PermissionChecker {
         return PermissionStatus(
             hasLocation = hasFine || hasCoarse,
             hasOverlay = hasOverlay,
+            hasAccessibility = hasAccessibility,
             hasUsageAccess = hasUsageAccess,
             ignoresBatteryOptimizations = ignoresBattery,
         )

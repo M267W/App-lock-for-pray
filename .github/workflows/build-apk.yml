@@ -103,16 +103,6 @@ jobs:
           chmod +x gradlew
           ls -la gradlew gradle/wrapper/
 
-      - name: Remove leftover Accessibility Service files if retained
-        run: |
-          rm -f app/src/main/java/com/example/blocker/AppBlockerAccessibilityService.kt
-          rm -f app/src/main/res/xml/accessibility_service_config.xml
-          if grep -qE "AppBlockerAccessibilityService|BIND_ACCESSIBILITY_SERVICE|accessibility_service_config" app/src/main/AndroidManifest.xml; then
-            echo "ERROR: AndroidManifest.xml still contains removed Accessibility Service entries:"
-            grep -nE "Accessibility|accessibility" app/src/main/AndroidManifest.xml || true
-            exit 1
-          fi
-
       - name: Build Debug APK
         env:
           GRADLE_OPTS: "-Xmx4g -Dfile.encoding=UTF-8"
@@ -136,7 +126,7 @@ jobs:
         if: env.PUBLISH_WEBSITE_APK == 'true' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/')
         run: |
           SHORT_SHA="$(git rev-parse --short HEAD)"
-          BUILD_TAG="1.5-r${GITHUB_RUN_NUMBER}-${SHORT_SHA}"
+          BUILD_TAG="1.6-r${GITHUB_RUN_NUMBER}-${SHORT_SHA}"
           if [ -f docs/index.html ]; then
             sed -i -E "s|href=\"SalahLock\.apk(\?[^\"]*)?\"|href=\"SalahLock.apk?v=${BUILD_TAG}\"|g" docs/index.html
           fi
