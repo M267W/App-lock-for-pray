@@ -155,8 +155,11 @@ object PrayerCalculator {
     }
 
     fun formatClock(timeMillis: Long, locale: Locale): String {
-        val fmt = SimpleDateFormat("HH:mm", locale)
-        return fmt.format(Date(timeMillis))
+        if (timeMillis <= 0L) return "--:--"
+        return runCatching {
+            val fmt = SimpleDateFormat("HH:mm", locale)
+            fmt.format(Date(timeMillis))
+        }.getOrDefault("--:--")
     }
 
     fun formatDurationUntil(targetMillis: Long, nowMillis: Long = System.currentTimeMillis()): String {

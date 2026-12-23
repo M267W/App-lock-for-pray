@@ -287,7 +287,8 @@ fun PrayersScreen(
                 }
             }
 
-            items(schedule.items, key = { "${it.dateKey}_${it.prayer.key}" }) { item ->
+            val todayItems = schedule.items.distinctBy { "${it.dateKey}_${it.prayer.key}" }
+            items(todayItems, key = { "today_${it.dateKey}_${it.prayer.key}" }) { item ->
                 PrayerRowCard(
                     item = item,
                     locale = locale,
@@ -310,7 +311,12 @@ fun PrayersScreen(
             )
         }
 
-        if (state.recentLogs.isEmpty()) {
+        val validRecentLogs = state.recentLogs
+            .filter { DailyPrayer.fromKey(it.prayerKey) != null }
+            .distinctBy { it.id }
+            .take(5)
+
+        if (validRecentLogs.isEmpty()) {
             item {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
@@ -328,7 +334,7 @@ fun PrayersScreen(
                 }
             }
         } else {
-            items(state.recentLogs.take(5), key = { it.id }) { log ->
+            items(validRecentLogs, key = { "history_${it.id}" }) { log ->
                 HistoryLogRow(log = log, locale = locale)
             }
         }
