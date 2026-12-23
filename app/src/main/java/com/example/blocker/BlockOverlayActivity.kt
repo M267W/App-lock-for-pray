@@ -2,6 +2,7 @@ package com.example.blocker
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -67,9 +68,28 @@ import kotlinx.coroutines.withContext
  */
 class BlockOverlayActivity : ComponentActivity() {
 
+    private var leavingToHome: Boolean = false
+
     override fun attachBaseContext(newBase: Context) {
         val lang = PreferencesStore(newBase).getLanguageFast()
         super.attachBaseContext(LocaleHelper.wrapContext(newBase, lang))
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (leavingToHome && !isFinishing) {
+            finishWithoutTransition()
+        }
+    }
+
+    private fun finishWithoutTransition() {
+        finish()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,14 +106,23 @@ class BlockOverlayActivity : ComponentActivity() {
         val isArabic = LocaleHelper.isArabicScript(lang, this)
 
         val goHomeAndFinish: () -> Unit = {
-            if (!isPreview) {
+            if (isPreview) {
+                finish()
+            } else {
                 val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                     addCategory(Intent.CATEGORY_HOME)
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                runCatching { startActivity(homeIntent) }
+                val launched = runCatching {
+                    startActivity(homeIntent)
+                    true
+                }.getOrDefault(false)
+                if (launched) {
+                    leavingToHome = true
+                } else {
+                    finishWithoutTransition()
+                }
             }
-            finish()
         }
 
         // Pressing Back returns to Home (never traps the user) while keeping apps blocked.
@@ -183,7 +212,7 @@ fun BlockConfirmationContent(
     val goHomeAction: () -> Unit = onGoHome ?: {
         val homeIntent = Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_HOME)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching { context.startActivity(homeIntent) }
     }

@@ -181,33 +181,26 @@ class PrayerMonitorService : Service() {
                 val fg = runCatching { foregroundDetector.getForegroundApp() }.getOrNull()
                 if (fg != null) {
                     val pkg = fg.packageName
-                    if (pkg == applicationContext.packageName) {
-                        if (overlayController.isShowing() && fg.className.contains("MainActivity")) {
-                            overlayController.hide()
+                    val isProtected = SystemSafetyFilter.isProtected(pkg, protectedPackages)
+                    val blocked = repository.prefs.getBlockedPackagesFast()
+                    val isBlockedApp = !isProtected && (pkg in blocked)
+
+                    if (isBlockedApp) {
+                        val shownAsOverlay = overlayController.show(pending)
+                        if (!shownAsOverlay && now - lastFallbackLaunchMs > FALLBACK_THROTTLE_MS) {
+                            lastFallbackLaunchMs = now
+                            val fallback = Intent(applicationContext, BlockOverlayActivity::class.java).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+                            }
+                            runCatching { startActivity(fallback) }
                         }
                     } else {
-                        val isProtected = SystemSafetyFilter.isProtected(pkg, protectedPackages)
-                        val blocked = repository.prefs.getBlockedPackagesFast()
-                        val isBlockedApp = !isProtected && (pkg in blocked)
-
-                        if (isBlockedApp) {
-                            val shownAsOverlay = overlayController.show(pending)
-                            if (!shownAsOverlay && now - lastFallbackLaunchMs > FALLBACK_THROTTLE_MS) {
-                                lastFallbackLaunchMs = now
-                                val fallback = Intent(applicationContext, BlockOverlayActivity::class.java).apply {
-                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                                        Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
-                                }
-                                runCatching { startActivity(fallback) }
-                            }
-                        } else {
-                            // Foreground app is NOT a blocked app (Home, Phone, Contacts, Settings,
-                            // System UI, incoming call, emergency app, or unblocked app) -> hide IMMEDIATELY.
-                            if (overlayController.isShowing()) {
-                                overlayController.hide()
-                            }
+                        // Hide ONLY after the real home screen or a non-blocked app is in foreground.
+                        if (overlayController.isShowing()) {
+                            overlayController.hide()
                         }
                     }
                 }
@@ -317,7 +310,7 @@ class PrayerMonitorService : Service() {
     companion object {
         private const val CHANNEL_ID = "salah_lock_silent_monitor"
         private const val NOTIFICATION_ID = 7001
-        private const val ACTIVE_POLL_MS = 450L
+        private const val ACTIVE_POLL_MS = 150L
         private const val IDLE_POLL_MS = 1_500L
         private const val NO_PERMISSION_POLL_MS = 2_000L
         private const val PROTECTED_REFRESH_MS = 30_000L

@@ -19,8 +19,11 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.core.content.res.ResourcesCompat
 import com.example.R
+import com.example.data.AppLanguage
 import com.example.data.AppThemeOption
 import com.example.data.LocaleHelper
 import com.example.data.PendingPrayerState
@@ -46,9 +49,18 @@ class OverlayController(private val context: Context) {
     private val repository = SalahLockRepository(context.applicationContext)
     private val scope = CoroutineScope(Dispatchers.Main)
 
+    private val stateLock = Any()
+    private var requestSeq: Long = 0L
+    @Volatile
+    private var visibleRequested: Boolean = false
+    private var requestedPendingId: String? = null
+    private var requestedTheme: AppThemeOption? = null
+    private var requestedLang: AppLanguage? = null
+
     private var overlayView: View? = null
     private var currentPending: PendingPrayerState? = null
     private var currentTheme: AppThemeOption? = null
+    private var currentLang: AppLanguage? = null
     private var prayerNameView: TextView? = null
     private var promptView: TextView? = null
     private var confirmButton: Button? = null
@@ -57,10 +69,34 @@ class OverlayController(private val context: Context) {
     fun show(pending: PendingPrayerState): Boolean {
         if (!Settings.canDrawOverlays(context)) return false
         val desiredTheme = repository.prefs.getThemeFast()
+        val desiredLang = repository.prefs.getLanguageFast()
+        val seq: Long
+        synchronized(stateLock) {
+            // Fast path: overlay is already showing (or queued) for the exact same state.
+            if (visibleRequested &&
+                requestedPendingId == pending.uniqueId &&
+                requestedTheme == desiredTheme &&
+                requestedLang == desiredLang
+            ) {
+                return true
+            }
+            seq = ++requestSeq
+            visibleRequested = true
+            requestedPendingId = pending.uniqueId
+            requestedTheme = desiredTheme
+            requestedLang = desiredLang
+        }
+
         mainHandler.post {
-            if (overlayView != null && currentTheme == desiredTheme) {
-                currentPending = pending
-                bindTexts(pending)
+            synchronized(stateLock) {
+                if (seq != requestSeq) return@post
+            }
+            if (overlayView != null && currentTheme == desiredTheme && currentLang == desiredLang) {
+                if (currentPending?.uniqueId != pending.uniqueId) {
+                    currentPending = pending
+                    bindTexts(pending, desiredLang)
+                    confirmButton?.isEnabled = true
+                }
                 return@post
             }
             if (overlayView != null) {
@@ -68,20 +104,45 @@ class OverlayController(private val context: Context) {
             }
             currentPending = pending
             currentTheme = desiredTheme
-            val view = buildOverlayView(pending, desiredTheme)
+            currentLang = desiredLang
+            val view = buildOverlayView(pending, desiredTheme, desiredLang)
             val params = buildWindowParams()
             try {
                 windowManager.addView(view, params)
                 overlayView = view
+                view.requestFocus()
             } catch (_: Exception) {
                 overlayView = null
+                currentPending = null
+                currentTheme = null
+                currentLang = null
+                synchronized(stateLock) {
+                    if (seq == requestSeq) {
+                        visibleRequested = false
+                        requestedPendingId = null
+                        requestedTheme = null
+                        requestedLang = null
+                    }
+                }
             }
         }
         return true
     }
 
     fun hide() {
+        val seq: Long
+        synchronized(stateLock) {
+            if (!visibleRequested && overlayView == null) return
+            seq = ++requestSeq
+            visibleRequested = false
+            requestedPendingId = null
+            requestedTheme = null
+            requestedLang = null
+        }
         mainHandler.post {
+            synchronized(stateLock) {
+                if (seq != requestSeq) return@post
+            }
             removeOverlayImmediate()
         }
     }
@@ -96,19 +157,21 @@ class OverlayController(private val context: Context) {
         overlayView = null
         currentPending = null
         currentTheme = null
+        currentLang = null
         prayerNameView = null
         promptView = null
         confirmButton = null
         homeButton = null
     }
 
-    fun isShowing(): Boolean = overlayView != null
+    fun isShowing(): Boolean = visibleRequested || overlayView != null
 
     private fun goToHome() {
-        removeOverlayImmediate()
+        // Keep the overlay visible until PrayerMonitorService confirms Home (or another
+        // non-blocked app) is actually in the foreground, so the blocked app never flashes.
         val homeIntent = Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_HOME)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching { context.startActivity(homeIntent) }
     }
@@ -136,8 +199,11 @@ class OverlayController(private val context: Context) {
         }
     }
 
-    private fun buildOverlayView(pending: PendingPrayerState, theme: AppThemeOption): View {
-        val lang = repository.prefs.getLanguageFast()
+    private fun buildOverlayView(
+        pending: PendingPrayerState,
+        theme: AppThemeOption,
+        lang: AppLanguage,
+    ): View {
         val localized = LocaleHelper.wrapContext(context, lang)
         val isRtl = LocaleHelper.isRtl(lang, context)
         val isArabic = LocaleHelper.isArabicScript(lang, context)
@@ -159,10 +225,40 @@ class OverlayController(private val context: Context) {
         )
 
         val root = object : FrameLayout(localized) {
+            private var backCallback: OnBackInvokedCallback? = null
+
+            override fun onAttachedToWindow() {
+                super.onAttachedToWindow()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val dispatcher = findOnBackInvokedDispatcher() ?: return
+                    val callback = OnBackInvokedCallback { goToHome() }
+                    backCallback = callback
+                    runCatching {
+                        dispatcher.registerOnBackInvokedCallback(
+                            OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                            callback,
+                        )
+                    }
+                }
+            }
+
+            override fun onDetachedFromWindow() {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val callback = backCallback
+                    if (callback != null) {
+                        runCatching { findOnBackInvokedDispatcher()?.unregisterOnBackInvokedCallback(callback) }
+                        backCallback = null
+                    }
+                }
+                super.onDetachedFromWindow()
+            }
+
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-                // Pressing Back hides the overlay and returns straight to Home; apps stay blocked.
-                if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
-                    goToHome()
+                // Pressing Back sends the user straight to the real Home screen; apps stay blocked.
+                if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+                    if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                        goToHome()
+                    }
                     return true
                 }
                 return super.dispatchKeyEvent(event)
@@ -171,6 +267,7 @@ class OverlayController(private val context: Context) {
             contentDescription = OVERLAY_TAG
             layoutDirection = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             background = rootBg
+            isFocusable = true
             isFocusableInTouchMode = true
             requestFocus()
         }
@@ -236,7 +333,12 @@ class OverlayController(private val context: Context) {
                     PrayerMonitorService.startOrRefresh(context.applicationContext)
                     if (nextDue != null) {
                         currentPending = nextDue
-                        bindTexts(nextDue)
+                        synchronized(stateLock) {
+                            if (visibleRequested) {
+                                requestedPendingId = nextDue.uniqueId
+                            }
+                        }
+                        bindTexts(nextDue, currentLang ?: repository.prefs.getLanguageFast())
                         isEnabled = true
                     } else {
                         hide()
@@ -297,12 +399,11 @@ class OverlayController(private val context: Context) {
             },
         )
 
-        bindTexts(pending)
+        bindTexts(pending, lang)
         return root
     }
 
-    private fun bindTexts(pending: PendingPrayerState) {
-        val lang = repository.prefs.getLanguageFast()
+    private fun bindTexts(pending: PendingPrayerState, lang: AppLanguage) {
         val localized = LocaleHelper.wrapContext(context, lang)
         prayerNameView?.text = localized.getString(pending.prayer.labelRes)
         promptView?.text = localized.getString(R.string.overlay_swear_prompt)

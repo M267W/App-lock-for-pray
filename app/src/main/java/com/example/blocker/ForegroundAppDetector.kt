@@ -18,6 +18,7 @@ class ForegroundAppDetector(context: Context) {
 
     private val usageStatsManager =
         context.applicationContext.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
+    private val ignoredPackageName: String = context.applicationContext.packageName
 
     private var lastEventTimeMs: Long = 0L
     private var lastForeground: ForegroundApp? = null
@@ -43,7 +44,7 @@ class ForegroundAppDetector(context: Context) {
             UsageEvents.Event.MOVE_TO_FOREGROUND
         }
 
-        val events = runCatching { usm.queryEvents(start, now) }.getOrNull()
+        val events = runCatching { usm.queryEvents(start, now + EVENT_END_MARGIN_MS) }.getOrNull()
         if (events != null) {
             val event = UsageEvents.Event()
             var latestTime = lastEventTimeMs
@@ -53,6 +54,10 @@ class ForegroundAppDetector(context: Context) {
                 events.getNextEvent(event)
                 if (event.eventType == resumeEventType) {
                     val pkg = event.packageName ?: continue
+                    // Never treat Salah Lock's own package as the foreground app.
+                    if (pkg == ignoredPackageName) {
+                        continue
+                    }
                     val cls = event.className.orEmpty()
 
                     // Ignore transient IME/toast windows so typing doesn't flicker the overlay.
@@ -70,7 +75,7 @@ class ForegroundAppDetector(context: Context) {
             }
 
             if (latestApp != null) {
-                lastEventTimeMs = latestTime
+                lastEventTimeMs = minOf(latestTime, now)
                 lastForeground = latestApp
                 return latestApp
             }
@@ -87,7 +92,11 @@ class ForegroundAppDetector(context: Context) {
                 )
             }.getOrNull()
             val topPkg = stats
-                ?.filter { !it.packageName.isNullOrBlank() && it.lastTimeUsed > 0L }
+                ?.filter {
+                    !it.packageName.isNullOrBlank() &&
+                        it.packageName != ignoredPackageName &&
+                        it.lastTimeUsed > 0L
+                }
                 ?.maxByOrNull { it.lastTimeUsed }
                 ?.packageName
             if (topPkg != null) {
@@ -103,5 +112,6 @@ class ForegroundAppDetector(context: Context) {
         private const val MAX_INCREMENTAL_LOOKBACK_MS = 60L * 1000L
         private const val FALLBACK_STATS_WINDOW_MS = 60L * 60L * 1000L
         private const val OVERLAP_MS = 500L
+        private const val EVENT_END_MARGIN_MS = 1_000L
     }
 }
