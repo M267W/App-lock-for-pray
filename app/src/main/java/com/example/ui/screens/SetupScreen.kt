@@ -56,6 +56,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.PermissionStatus
+import com.example.ui.components.AccessibilityTapAnimation
+import com.example.ui.components.OverlayTapAnimation
+import com.example.ui.components.RestrictedSettingsTapAnimation
 
 @OptIn(ExperimentalLayoutApi::class)
 @SuppressLint("BatteryLife")
@@ -136,6 +139,7 @@ fun SetupScreen(
             buttonLabel = stringResource(R.string.setup_open_app_info),
             badgeText = stringResource(R.string.setup_android_13_badge),
             testTag = "open_app_info_button",
+            illustration = { RestrictedSettingsTapAnimation() },
             onClick = {
                 val intent = Intent(
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -203,6 +207,7 @@ fun SetupScreen(
             granted = permissions.hasAccessibility,
             buttonLabel = stringResource(R.string.setup_open_settings),
             testTag = "grant_accessibility_button",
+            illustration = { AccessibilityTapAnimation() },
             onClick = {
                 runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
             },
@@ -217,6 +222,7 @@ fun SetupScreen(
             granted = permissions.hasOverlay,
             buttonLabel = stringResource(R.string.setup_open_settings),
             testTag = "grant_overlay_button",
+            illustration = { OverlayTapAnimation() },
             onClick = {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -351,6 +357,7 @@ private fun PermissionStepCard(
     buttonLabel: String,
     testTag: String,
     badgeText: String? = null,
+    illustration: (@Composable () -> Unit)? = null,
     extraContent: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -431,12 +438,35 @@ private fun PermissionStepCard(
                         }
                     }
                 }
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                extraContent?.invoke()
+                if (illustration != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            extraContent?.invoke()
+                        }
+                        illustration()
+                    }
+                } else {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    extraContent?.invoke()
+                }
                 Spacer(modifier = Modifier.height(6.dp))
                 if (granted) {
                     Text(
