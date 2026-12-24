@@ -463,13 +463,13 @@
     <section class="hero">
       <img src="icon.png" alt="SalahLock" class="app-icon" />
       <h1 id="appTitle">SalahLock</h1>
-      <span id="versionBadge" class="version-badge">v1.6</span>
+      <span id="versionBadge" class="version-badge">v1.7</span>
       <p id="appTagline" class="tagline">Pause distractions until you pray</p>
       <p id="appDesc" class="description">
         A calm Android app that calculates the five daily prayer times offline using your GPS location and blocks your selected apps until you confirm you prayed. Silent mode only — no adhan or sounds.
       </p>
 
-      <a id="downloadBtn" class="download-btn" href="SalahLock.apk?v=1.6-r13-d55d00b" download="SalahLock.apk">
+      <a id="downloadBtn" class="download-btn" href="SalahLock.apk?v=1.7" download="SalahLock.apk">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12"></path>
           <path d="m7 10 5 5 5-5"></path>
@@ -931,7 +931,7 @@
     // Always add a fresh cache-busting timestamp while preserving the build version param.
     (function configureDownloadLink() {
       const downloadBtn = document.getElementById("downloadBtn");
-      const rawHref = downloadBtn.getAttribute("href") || "SalahLock.apk?v=1.6";
+      const rawHref = downloadBtn.getAttribute("href") || "SalahLock.apk?v=1.7";
       const [apkPath, apkQuery = ""] = rawHref.split("?");
       const baseParams = new URLSearchParams(apkQuery);
 

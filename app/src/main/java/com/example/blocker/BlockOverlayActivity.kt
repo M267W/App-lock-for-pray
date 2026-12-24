@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -69,10 +71,34 @@ import kotlinx.coroutines.withContext
 class BlockOverlayActivity : ComponentActivity() {
 
     private var leavingToHome: Boolean = false
+    private var isPreviewMode: Boolean = false
+    private var backInvokedCallback: Any? = null
 
     override fun attachBaseContext(newBase: Context) {
         val lang = PreferencesStore(newBase).getLanguageFast()
         super.attachBaseContext(LocaleHelper.wrapContext(newBase, lang))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!isPreviewMode) {
+            isForeground = true
+            // Once BlockOverlayActivity has drawn its frame on top of Home, seamlessly remove
+            // the temporary OverlayController window with zero visual flash.
+            window.decorView.post {
+                if (isForeground) {
+                    AppBlockerAccessibilityService.clearEvictionGrace()
+                    OverlayController.getInstance(applicationContext).hide()
+                }
+            }
+        }
+    }
+
+    override fun onPause() {
+        if (!isPreviewMode) {
+            isForeground = false
+        }
+        super.onPause()
     }
 
     override fun onStop() {
@@ -80,6 +106,20 @@ class BlockOverlayActivity : ComponentActivity() {
         if (leavingToHome && !isFinishing) {
             finishWithoutTransition()
         }
+    }
+
+    override fun onDestroy() {
+        if (!isPreviewMode) {
+            isForeground = false
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val cb = backInvokedCallback as? OnBackInvokedCallback
+            if (cb != null) {
+                runCatching { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(cb) }
+                backInvokedCallback = null
+            }
+        }
+        super.onDestroy()
     }
 
     private fun finishWithoutTransition() {
@@ -97,6 +137,7 @@ class BlockOverlayActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val isPreview = intent.getBooleanExtra(EXTRA_IS_PREVIEW, false)
+        isPreviewMode = isPreview
         val previewPrayerKey = intent.getStringExtra(EXTRA_PREVIEW_PRAYER)
         val prefs = PreferencesStore(applicationContext)
         val repository = SalahLockRepository(applicationContext)
@@ -109,6 +150,8 @@ class BlockOverlayActivity : ComponentActivity() {
             if (isPreview) {
                 finish()
             } else {
+                AppBlockerAccessibilityService.clearEvictionGrace()
+                OverlayController.getInstance(applicationContext).hide()
                 val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                     addCategory(Intent.CATEGORY_HOME)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -125,12 +168,27 @@ class BlockOverlayActivity : ComponentActivity() {
             }
         }
 
-        // Pressing Back returns to Home (never traps the user) while keeping apps blocked.
+        // Disable Back button and Back gesture completely on the blocking screen (preview can still exit).
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                goHomeAndFinish()
+                if (isPreview) {
+                    finish()
+                }
+                // Otherwise consume and do nothing — only "Go to Home" or "I swear I prayed" works.
             }
         })
+        if (!isPreview && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val cb = OnBackInvokedCallback {
+                // Consume predictive Back gesture completely and do nothing.
+            }
+            backInvokedCallback = cb
+            runCatching {
+                onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_OVERLAY,
+                    cb,
+                )
+            }
+        }
 
         val initialPending = if (isPreview) {
             PendingPrayerState(
@@ -175,7 +233,9 @@ class BlockOverlayActivity : ComponentActivity() {
                                             pending = nextDue
                                             busy = false
                                         } else {
-                                            finish()
+                                            AppBlockerAccessibilityService.clearEvictionGrace()
+                                            OverlayController.getInstance(applicationContext).hide()
+                                            finishWithoutTransition()
                                         }
                                     }
                                 }
@@ -191,6 +251,18 @@ class BlockOverlayActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_IS_PREVIEW = "extra_is_preview"
         private const val EXTRA_PREVIEW_PRAYER = "extra_preview_prayer"
+
+        @Volatile
+        var isForeground: Boolean = false
+            private set
+
+        fun launchIntent(context: Context): Intent =
+            Intent(context, BlockOverlayActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION or
+                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+            }
 
         fun previewIntent(context: Context, prayer: DailyPrayer = DailyPrayer.FAJR): Intent =
             Intent(context, BlockOverlayActivity::class.java).apply {

@@ -167,8 +167,8 @@ class OverlayController(private val context: Context) {
     fun isShowing(): Boolean = visibleRequested || overlayView != null
 
     private fun goToHome() {
-        // Keep the overlay visible until PrayerMonitorService confirms Home (or another
-        // non-blocked app) is actually in the foreground, so the blocked app never flashes.
+        // Clear any eviction grace so the Home transition cleanly hides the blocking screen.
+        AppBlockerAccessibilityService.clearEvictionGrace()
         val homeIntent = Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_HOME)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -231,11 +231,12 @@ class OverlayController(private val context: Context) {
                 super.onAttachedToWindow()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     val dispatcher = findOnBackInvokedDispatcher() ?: return
-                    val callback = OnBackInvokedCallback { goToHome() }
+                    // Disable Back gesture completely; only "Go to Home" or "I swear I prayed" exits.
+                    val callback = OnBackInvokedCallback { /* consume and do nothing */ }
                     backCallback = callback
                     runCatching {
                         dispatcher.registerOnBackInvokedCallback(
-                            OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                            OnBackInvokedDispatcher.PRIORITY_OVERLAY,
                             callback,
                         )
                     }
@@ -254,11 +255,8 @@ class OverlayController(private val context: Context) {
             }
 
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-                // Pressing Back sends the user straight to the real Home screen; apps stay blocked.
+                // Disable Back button completely; consume event and do nothing.
                 if (event.keyCode == KeyEvent.KEYCODE_BACK) {
-                    if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
-                        goToHome()
-                    }
                     return true
                 }
                 return super.dispatchKeyEvent(event)
@@ -341,6 +339,7 @@ class OverlayController(private val context: Context) {
                         bindTexts(nextDue, currentLang ?: repository.prefs.getLanguageFast())
                         isEnabled = true
                     } else {
+                        AppBlockerAccessibilityService.clearEvictionGrace()
                         hide()
                     }
                 }

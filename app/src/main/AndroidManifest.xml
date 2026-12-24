@@ -71,6 +71,7 @@
             android:launchMode="singleTask"
             android:noHistory="true"
             android:screenOrientation="portrait"
+            android:taskAffinity=""
             android:theme="@style/Theme.SalahLockOverlay" />
 
         <!-- Silent Foreground Service tracking prayer times and enforcing locks -->

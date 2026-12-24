@@ -3,6 +3,7 @@ package com.example.service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.example.blocker.AppBlockerAccessibilityService
 import com.example.data.SalahLockRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,10 +15,14 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val repo = SalahLockRepository(context.applicationContext)
-                repo.evaluateAndPersistPendingState()
-                PrayerAlarmScheduler.scheduleNextPrayerAlarm(context.applicationContext)
-                PrayerMonitorService.startOrRefresh(context.applicationContext)
+                val appContext = context.applicationContext
+                val repo = SalahLockRepository(appContext)
+                val pending = repo.evaluateAndPersistPendingState()
+                if (pending != null) {
+                    AppBlockerAccessibilityService.evictForegroundIfBlocked(appContext, pending)
+                }
+                PrayerAlarmScheduler.scheduleNextPrayerAlarm(appContext)
+                PrayerMonitorService.startOrRefresh(appContext)
             } finally {
                 pendingResult.finish()
             }

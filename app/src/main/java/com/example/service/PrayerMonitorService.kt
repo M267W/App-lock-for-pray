@@ -116,8 +116,13 @@ class PrayerMonitorService : Service() {
             val pending = repository.evaluateAndPersistPendingState()
             PrayerAlarmScheduler.scheduleNextPrayerAlarm(applicationContext)
             updateNotification(pending)
-            if (pending == null && overlayController.isShowing()) {
-                overlayController.hide()
+            if (pending == null) {
+                AppBlockerAccessibilityService.clearEvictionGrace()
+                if (overlayController.isShowing()) {
+                    overlayController.hide()
+                }
+            } else if (screenInteractive) {
+                AppBlockerAccessibilityService.evictForegroundIfBlocked(applicationContext, pending)
             }
         }
         return START_STICKY
@@ -140,15 +145,34 @@ class PrayerMonitorService : Service() {
         monitorJob?.cancel()
         monitorJob = serviceScope.launch {
             while (isActive) {
-                runCatching {
+                val waitMs = runCatching {
                     val pending = repository.evaluateAndPersistPendingState()
                     updateNotification(pending)
                     PrayerAlarmScheduler.scheduleNextPrayerAlarm(applicationContext)
-                    if (pending == null && overlayController.isShowing()) {
-                        overlayController.hide()
+                    if (pending == null) {
+                        AppBlockerAccessibilityService.clearEvictionGrace()
+                        if (overlayController.isShowing()) {
+                            overlayController.hide()
+                        }
+                        val settings = repository.prefs.getSettingsFast()
+                        val lat = settings.latitude
+                        val lng = settings.longitude
+                        if (lat != null && lng != null) {
+                            val next = PrayerCalculator.findNextPrayerStart(
+                                lat, lng, settings.calcMethod, settings.asrMethod
+                            )
+                            (next.scheduledTimeMillis - System.currentTimeMillis()).coerceIn(250L, 10_000L)
+                        } else {
+                            10_000L
+                        }
+                    } else {
+                        if (screenInteractive) {
+                            AppBlockerAccessibilityService.evictForegroundIfBlocked(applicationContext, pending)
+                        }
+                        10_000L
                     }
-                }
-                delay(60_000L)
+                }.getOrDefault(10_000L)
+                delay(waitMs)
             }
         }
     }
@@ -187,24 +211,20 @@ class PrayerMonitorService : Service() {
                 }
 
                 if (fgPkg != null) {
+                    if (BlockOverlayActivity.isForeground) {
+                        delay(ACTIVE_POLL_MS)
+                        continue
+                    }
+
                     val isProtected = SystemSafetyFilter.isProtected(fgPkg, protectedPackages)
                     val blocked = repository.prefs.getBlockedPackagesFast()
                     val isBlockedApp = !isProtected && (fgPkg in blocked)
 
                     if (isBlockedApp) {
-                        val shownAsOverlay = overlayController.show(pending)
-                        if (!shownAsOverlay && now - lastFallbackLaunchMs > FALLBACK_THROTTLE_MS) {
-                            lastFallbackLaunchMs = now
-                            val fallback = Intent(applicationContext, BlockOverlayActivity::class.java).apply {
-                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
-                            }
-                            runCatching { startActivity(fallback) }
-                        }
-                    } else {
-                        // Hide ONLY after the real home screen or a non-blocked app is in foreground.
+                        AppBlockerAccessibilityService.evictForegroundIfBlocked(applicationContext, pending)
+                    } else if (now >= AppBlockerAccessibilityService.evictionGraceUntilMs) {
+                        // Hide ONLY after the real home screen or a non-blocked app is in foreground
+                        // (and never during our own eviction transition to Home).
                         if (overlayController.isShowing()) {
                             overlayController.hide()
                         }

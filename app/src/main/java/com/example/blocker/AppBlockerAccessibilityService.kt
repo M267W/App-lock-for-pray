@@ -6,29 +6,35 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
+import com.example.data.PendingPrayerState
 import com.example.data.SalahLockRepository
 import com.example.data.SystemSafetyFilter
 import com.example.service.PrayerMonitorService
+import java.lang.ref.WeakReference
 
 /**
- * Event-driven Accessibility Service for instant (0ms) foreground app detection.
+ * Event-driven Accessibility Service for instant (0ms) foreground app detection and eviction.
  *
- * - Ignores Salah Lock's own package so internal transitions never hide the blocking screen.
- * - Ignores transient IME, toast, and System UI chrome overlays so the blocking screen never flickers.
+ * - Immediately covers a blocked app with the opaque [OverlayController] window, evicts the
+ *   blocked app out of the foreground via GLOBAL_ACTION_HOME so it pauses/stops running behind
+ *   the blocking screen, and displays [BlockOverlayActivity] in its own isolated task on top of Home.
+ * - Ignores Salah Lock's own package and transient IME/toast/System UI chrome windows.
  * - Never blocks Phone/Dialer, Contacts, Settings, System UI, Launcher, incoming calls, or emergency apps.
- * - Shares a single [OverlayController] instance with [PrayerMonitorService] to eliminate double overlays.
  */
 class AppBlockerAccessibilityService : AccessibilityService() {
 
     private lateinit var repository: SalahLockRepository
     private lateinit var overlayController: OverlayController
     private var protectedPackages: Set<String> = emptySet()
+    private var homePackages: Set<String> = emptySet()
     private var lastProtectedRefreshMs: Long = 0L
-    private var lastFallbackLaunchMs: Long = 0L
     @Volatile
     private var screenInteractive: Boolean = true
 
@@ -38,14 +44,14 @@ class AppBlockerAccessibilityService : AccessibilityService() {
                 Intent.ACTION_SCREEN_OFF -> {
                     screenInteractive = false
                     clearLastForeground()
+                    clearEvictionGrace()
                     if (::overlayController.isInitialized) {
                         overlayController.hide()
                     }
                 }
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
                     screenInteractive = true
-                    protectedPackages = SystemSafetyFilter.getProtectedPackages(applicationContext)
-                    lastProtectedRefreshMs = System.currentTimeMillis()
+                    refreshProtectedAndHomePackages()
                 }
             }
         }
@@ -55,10 +61,10 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         repository = SalahLockRepository(applicationContext)
         overlayController = OverlayController.getInstance(applicationContext)
-        protectedPackages = SystemSafetyFilter.getProtectedPackages(applicationContext)
-        lastProtectedRefreshMs = System.currentTimeMillis()
+        refreshProtectedAndHomePackages()
         val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
         screenInteractive = pm?.isInteractive ?: true
+        activeInstance = WeakReference(this)
         isServiceConnected = true
 
         runCatching {
@@ -95,7 +101,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         }
 
         // Ignore transient System UI chrome (volume slider, status bar, nav bar, edge hint)
-        // so interacting with system chrome never hides/flickers the blocking screen over a blocked app.
+        // so interacting with system chrome never hides/flickers the blocking screen.
         if (pkg == SYSTEM_UI_PACKAGE && isTransientSystemUiWindow(cls)) {
             return
         }
@@ -107,16 +113,16 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             overlayController = OverlayController.getInstance(applicationContext)
         }
 
-        lastForegroundPackage = pkg
-
         val now = System.currentTimeMillis()
         if (now - lastProtectedRefreshMs > PROTECTED_REFRESH_MS || protectedPackages.isEmpty()) {
-            protectedPackages = SystemSafetyFilter.getProtectedPackages(applicationContext)
-            lastProtectedRefreshMs = now
+            refreshProtectedAndHomePackages()
         }
+
+        lastForegroundPackage = pkg
 
         val pending = repository.prefs.getPendingPrayerFast()
         if (pending == null || !screenInteractive) {
+            clearEvictionGrace()
             if (overlayController.isShowing()) {
                 overlayController.hide()
             }
@@ -128,23 +134,66 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         val isBlockedApp = !isProtected && (pkg in blocked)
 
         if (isBlockedApp) {
-            val shownAsOverlay = overlayController.show(pending)
-            if (!shownAsOverlay && now - lastFallbackLaunchMs > FALLBACK_THROTTLE_MS) {
-                lastFallbackLaunchMs = now
-                val fallback = Intent(applicationContext, BlockOverlayActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                        Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
-                }
-                runCatching { startActivity(fallback) }
-            }
+            evictAndShowBlockingScreen(pending)
         } else {
-            // Remove the blocking screen ONLY after the home screen or a non-blocked app is in foreground.
+            val isHomeLauncher = pkg in homePackages || pkg.contains("launcher", ignoreCase = true)
+            // During our own GLOBAL_ACTION_HOME eviction transition, don't dismiss the blocking
+            // screen for the launcher event we triggered to push the blocked app to background.
+            if (isHomeLauncher && now < evictionGraceUntilMs) {
+                return
+            }
+            clearEvictionGrace()
+            // Non-blocked app, Phone/Dialer, Settings, incoming call, emergency app, or user-triggered Home.
             if (overlayController.isShowing()) {
                 overlayController.hide()
             }
         }
+    }
+
+    fun evictAndShowBlockingScreen(pending: PendingPrayerState) {
+        if (!::overlayController.isInitialized) {
+            overlayController = OverlayController.getInstance(applicationContext)
+        }
+        val now = System.currentTimeMillis()
+        // If BlockOverlayActivity is already visible on top of Home, don't re-evict or flicker.
+        if (BlockOverlayActivity.isForeground) return
+        if (now - lastEvictLaunchMs < EVICT_THROTTLE_MS) {
+            overlayController.show(pending)
+            return
+        }
+        lastEvictLaunchMs = now
+        evictionGraceUntilMs = now + EVICTION_GRACE_MS
+
+        // 1. Cover screen immediately with opaque overlay so the blocked app is never visible.
+        overlayController.show(pending)
+        // 2. Push the blocked app out of the foreground immediately (pauses/stops its Activity).
+        val wentHome = runCatching { performGlobalAction(GLOBAL_ACTION_HOME) }.getOrDefault(false)
+        if (!wentHome) {
+            val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            runCatching { startActivity(homeIntent) }
+        }
+        // 3. Launch the dedicated blocking screen Activity shortly after Home settles so Home
+        // never races on top of BlockOverlayActivity (overlay stays 100% opaque throughout).
+        scheduleBlockActivityLaunch(applicationContext)
+    }
+
+    private fun refreshProtectedAndHomePackages() {
+        protectedPackages = SystemSafetyFilter.getProtectedPackages(applicationContext)
+        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val infos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.queryIntentActivities(
+                homeIntent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()),
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.queryIntentActivities(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+        }
+        homePackages = infos.mapNotNull { it.activityInfo?.packageName }.toSet()
+        lastProtectedRefreshMs = System.currentTimeMillis()
     }
 
     override fun onInterrupt() {
@@ -153,7 +202,9 @@ class AppBlockerAccessibilityService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         isServiceConnected = false
+        activeInstance = null
         clearLastForeground()
+        clearEvictionGrace()
         if (::overlayController.isInitialized) {
             overlayController.hide()
         }
@@ -162,7 +213,9 @@ class AppBlockerAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         isServiceConnected = false
+        activeInstance = null
         clearLastForeground()
+        clearEvictionGrace()
         runCatching { unregisterReceiver(screenReceiver) }
         if (::overlayController.isInitialized) {
             overlayController.hide()
@@ -180,7 +233,13 @@ class AppBlockerAccessibilityService : AccessibilityService() {
     companion object {
         private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
         private const val PROTECTED_REFRESH_MS = 30_000L
-        private const val FALLBACK_THROTTLE_MS = 1_500L
+        private const val EVICT_THROTTLE_MS = 450L
+        private const val EVICTION_GRACE_MS = 1_500L
+        private const val LAUNCH_AFTER_HOME_DELAY_MS = 180L
+
+        private val mainHandler = Handler(Looper.getMainLooper())
+        @Volatile
+        private var pendingLaunchRunnable: Runnable? = null
 
         private val TRANSIENT_SYSTEM_UI_TOKENS = listOf(
             "VolumeDialog",
@@ -197,6 +256,9 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         )
 
         @Volatile
+        private var activeInstance: WeakReference<AppBlockerAccessibilityService>? = null
+
+        @Volatile
         var isServiceConnected: Boolean = false
             private set
 
@@ -204,8 +266,90 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         var lastForegroundPackage: String? = null
             private set
 
+        @Volatile
+        var evictionGraceUntilMs: Long = 0L
+            private set
+
+        @Volatile
+        private var lastEvictLaunchMs: Long = 0L
+
         fun clearLastForeground() {
             lastForegroundPackage = null
+        }
+
+        fun clearEvictionGrace() {
+            evictionGraceUntilMs = 0L
+            cancelPendingLaunch()
+        }
+
+        private fun cancelPendingLaunch() {
+            val r = pendingLaunchRunnable ?: return
+            pendingLaunchRunnable = null
+            mainHandler.removeCallbacks(r)
+        }
+
+        private fun scheduleBlockActivityLaunch(appCtx: Context) {
+            cancelPendingLaunch()
+            val runnable = Runnable {
+                pendingLaunchRunnable = null
+                if (BlockOverlayActivity.isForeground) return@Runnable
+                val pending = SalahLockRepository(appCtx).prefs.getPendingPrayerFast() ?: return@Runnable
+                if (System.currentTimeMillis() > evictionGraceUntilMs) return@Runnable
+                // Ensure we still have the active pending prayer before presenting the blocking screen.
+                if (pending.uniqueId.isNotBlank()) {
+                    runCatching { appCtx.startActivity(BlockOverlayActivity.launchIntent(appCtx)) }
+                }
+            }
+            pendingLaunchRunnable = runnable
+            mainHandler.postDelayed(runnable, LAUNCH_AFTER_HOME_DELAY_MS)
+        }
+
+        /**
+         * Called when a prayer time starts while the user may already be inside a blocked app.
+         * Uses the connected Accessibility Service (with GLOBAL_ACTION_HOME eviction) or falls
+         * back to UsageStats/HOME intent + BlockOverlayActivity.
+         */
+        fun evictForegroundIfBlocked(context: Context, pending: PendingPrayerState) {
+            if (BlockOverlayActivity.isForeground) return
+            val appCtx = context.applicationContext
+            val pm = appCtx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            if (pm != null && !pm.isInteractive) return
+
+            val prefs = SalahLockRepository(appCtx).prefs
+            val blocked = prefs.getBlockedPackagesFast()
+            if (blocked.isEmpty()) return
+
+            val protectedSet = SystemSafetyFilter.getProtectedPackages(appCtx)
+            val currentPkg: String = (if (isServiceConnected) {
+                lastForegroundPackage
+            } else if (PermissionChecker.isUsageAccessGranted(appCtx)) {
+                runCatching { ForegroundAppDetector(appCtx).getForegroundApp()?.packageName }.getOrNull()
+            } else {
+                null
+            }) ?: return
+
+            if (currentPkg == appCtx.packageName) return
+            if (SystemSafetyFilter.isProtected(currentPkg, protectedSet)) return
+            if (currentPkg !in blocked) return
+
+            val service = activeInstance?.get()
+            if (service != null && isServiceConnected) {
+                service.evictAndShowBlockingScreen(pending)
+            } else {
+                val now = System.currentTimeMillis()
+                if (now - lastEvictLaunchMs < EVICT_THROTTLE_MS) return
+                lastEvictLaunchMs = now
+                evictionGraceUntilMs = now + EVICTION_GRACE_MS
+
+                val overlay = OverlayController.getInstance(appCtx)
+                overlay.show(pending)
+                val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_HOME)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                runCatching { appCtx.startActivity(homeIntent) }
+                scheduleBlockActivityLaunch(appCtx)
+            }
         }
 
         fun isEnabled(context: Context): Boolean {
