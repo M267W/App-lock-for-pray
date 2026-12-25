@@ -59,6 +59,8 @@
     <string name="asr_hanafi">Hanafi</string>
     <string name="settings_language_title">Language</string>
     <string name="language_system">Follow phone language</string>
+    <string name="language_picker_title_en" translatable="false">Choose your language</string>
+    <string name="language_picker_title_ar" translatable="false">اختر لغتك</string>
     <string name="settings_location_title">Location</string>
     <string name="settings_coordinates">Coordinates: %1$.4f, %2$.4f</string>
     <string name="settings_timezone">Time zone: %1$s</string>

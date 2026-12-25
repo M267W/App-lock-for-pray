@@ -35,7 +35,13 @@ enum class AppLanguage(
     INDONESIAN("in", "Bahasa Indonesia"),
     SPANISH("es", "Español");
 
+    val displayBadge: String
+        get() = if (code == "in") "ID" else code.uppercase()
+
     companion object {
+        val selectableLanguages: List<AppLanguage>
+            get() = entries.filter { it != SYSTEM }
+
         fun fromCode(code: String): AppLanguage {
             val normalized = if (code == "id") "in" else code
             return entries.firstOrNull { it.code == normalized } ?: SYSTEM
@@ -236,6 +242,7 @@ data class UserSettings(
     val calcMethod: CalcMethodOption = CalcMethodOption.MWL,
     val asrMethod: AsrMethodOption = AsrMethodOption.SHAFI,
     val language: AppLanguage = AppLanguage.SYSTEM,
+    val languageSelected: Boolean = false,
     val theme: AppThemeOption = AppThemeOption.GREEN,
     val trackingStartMillis: Long = 0L,
 ) {

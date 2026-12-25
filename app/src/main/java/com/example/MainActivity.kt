@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,6 +53,7 @@ import com.example.data.PendingPrayerState
 import com.example.data.PreferencesStore
 import com.example.ui.SalahLockViewModel
 import com.example.ui.screens.AppsScreen
+import com.example.ui.screens.LanguageSelectionScreen
 import com.example.ui.screens.PrayersScreen
 import com.example.ui.screens.QiblaScreen
 import com.example.ui.screens.SettingsScreen
@@ -72,7 +74,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val initialLang = PreferencesStore(applicationContext).getLanguageFast()
+        val prefs = PreferencesStore(applicationContext)
+        val initialLang = prefs.getLanguageFast()
+        val initialLanguageSelected = prefs.getLanguageSelectedFast()
         val isRtl = LocaleHelper.isRtl(initialLang, this)
         val isArabic = LocaleHelper.isArabicScript(initialLang, this)
 
@@ -103,6 +107,7 @@ class MainActivity : ComponentActivity() {
                     isArabicScript = isArabic,
                 ) {
                     val activeModal = confirmModalPending
+                    val showLanguageFirst = if (!state.loaded) !initialLanguageSelected else state.showLanguagePicker
                     if (activeModal != null) {
                         BackHandler { confirmModalPending = null }
                         BlockConfirmationContent(
@@ -113,6 +118,27 @@ class MainActivity : ComponentActivity() {
                                 confirmModalPending = null
                             },
                             onGoHome = { confirmModalPending = null },
+                        )
+                    } else if (showLanguageFirst) {
+                        Scaffold(
+                            contentWindowInsets = WindowInsets.safeDrawing,
+                            containerColor = MaterialTheme.colorScheme.background,
+                        ) { innerPadding ->
+                            LanguageSelectionScreen(
+                                selectedLanguage = state.settings.language,
+                                onSelectLanguage = { lang ->
+                                    viewModel.setLanguage(lang) {
+                                        recreate()
+                                    }
+                                },
+                                modifier = Modifier.padding(innerPadding),
+                            )
+                        }
+                    } else if (!state.loaded) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.background)
                         )
                     } else if (showQiblaScreen) {
                         Scaffold(

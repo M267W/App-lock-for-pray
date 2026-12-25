@@ -18,13 +18,16 @@ class PreferencesStore(private val context: Context) {
     private val fastPrefs = context.getSharedPreferences(FAST_PREFS_NAME, Context.MODE_PRIVATE)
 
     val settingsFlow: Flow<UserSettings> = context.salahDataStore.data.map { prefs ->
+        val onboardingDone = prefs[KEY_ONBOARDING] ?: false
+        val languageSelected = prefs[KEY_LANGUAGE_SELECTED] ?: onboardingDone
         UserSettings(
-            onboardingCompleted = prefs[KEY_ONBOARDING] ?: false,
+            onboardingCompleted = onboardingDone,
             latitude = prefs[KEY_LAT],
             longitude = prefs[KEY_LNG],
             calcMethod = CalcMethodOption.fromKey(prefs[KEY_CALC_METHOD] ?: CalcMethodOption.MWL.key),
             asrMethod = AsrMethodOption.fromKey(prefs[KEY_ASR_METHOD] ?: AsrMethodOption.SHAFI.key),
             language = AppLanguage.fromCode(prefs[KEY_LANGUAGE] ?: AppLanguage.SYSTEM.code),
+            languageSelected = languageSelected,
             theme = AppThemeOption.fromKey(prefs[KEY_THEME] ?: AppThemeOption.GREEN.key),
             trackingStartMillis = prefs[KEY_TRACKING_START] ?: 0L,
         )
@@ -34,12 +37,20 @@ class PreferencesStore(private val context: Context) {
         val now = System.currentTimeMillis()
         context.salahDataStore.edit { prefs ->
             prefs[KEY_ONBOARDING] = completed
-            if (completed && (prefs[KEY_TRACKING_START] ?: 0L) == 0L) {
-                prefs[KEY_TRACKING_START] = now
+            if (completed) {
+                prefs[KEY_LANGUAGE_SELECTED] = true
+                if ((prefs[KEY_TRACKING_START] ?: 0L) == 0L) {
+                    prefs[KEY_TRACKING_START] = now
+                }
             }
         }
-        if (completed && fastPrefs.getLong(KEY_TRACKING_START.name, 0L) == 0L) {
-            fastPrefs.edit().putLong(KEY_TRACKING_START.name, now).apply()
+        if (completed) {
+            fastPrefs.edit().apply {
+                putBoolean(KEY_LANGUAGE_SELECTED.name, true)
+                if (fastPrefs.getLong(KEY_TRACKING_START.name, 0L) == 0L) {
+                    putLong(KEY_TRACKING_START.name, now)
+                }
+            }.apply()
         }
     }
 
@@ -76,9 +87,19 @@ class PreferencesStore(private val context: Context) {
         fastPrefs.edit().putString(KEY_ASR_METHOD.name, method.key).apply()
     }
 
-    suspend fun setLanguage(language: AppLanguage) {
-        context.salahDataStore.edit { it[KEY_LANGUAGE] = language.code }
-        fastPrefs.edit().putString(KEY_LANGUAGE.name, language.code).commit()
+    suspend fun setLanguage(language: AppLanguage, markSelected: Boolean = true) {
+        context.salahDataStore.edit { prefs ->
+            prefs[KEY_LANGUAGE] = language.code
+            if (markSelected) {
+                prefs[KEY_LANGUAGE_SELECTED] = true
+            }
+        }
+        fastPrefs.edit().apply {
+            putString(KEY_LANGUAGE.name, language.code)
+            if (markSelected) {
+                putBoolean(KEY_LANGUAGE_SELECTED.name, true)
+            }
+        }.commit()
     }
 
     suspend fun setTheme(theme: AppThemeOption) {
@@ -89,6 +110,18 @@ class PreferencesStore(private val context: Context) {
     // Fast synchronous accessors for PrayerMonitorService & BroadcastReceivers
     fun getLanguageFast(): AppLanguage =
         AppLanguage.fromCode(fastPrefs.getString(KEY_LANGUAGE.name, AppLanguage.SYSTEM.code) ?: AppLanguage.SYSTEM.code)
+
+    fun getLanguageSelectedFast(): Boolean {
+        if (fastPrefs.contains(KEY_LANGUAGE_SELECTED.name)) {
+            return fastPrefs.getBoolean(KEY_LANGUAGE_SELECTED.name, false)
+        }
+        // Existing users who already completed onboarding / started tracking skip the first-run picker.
+        return fastPrefs.getLong(KEY_TRACKING_START.name, 0L) > 0L
+    }
+
+    fun syncLanguageSelectedFast(selected: Boolean) {
+        fastPrefs.edit().putBoolean(KEY_LANGUAGE_SELECTED.name, selected).apply()
+    }
 
     fun getThemeFast(): AppThemeOption =
         AppThemeOption.fromKey(fastPrefs.getString(KEY_THEME.name, AppThemeOption.GREEN.key) ?: AppThemeOption.GREEN.key)
@@ -148,6 +181,7 @@ class PreferencesStore(private val context: Context) {
             calcMethod = CalcMethodOption.fromKey(fastPrefs.getString(KEY_CALC_METHOD.name, CalcMethodOption.MWL.key) ?: CalcMethodOption.MWL.key),
             asrMethod = AsrMethodOption.fromKey(fastPrefs.getString(KEY_ASR_METHOD.name, AsrMethodOption.SHAFI.key) ?: AsrMethodOption.SHAFI.key),
             language = getLanguageFast(),
+            languageSelected = getLanguageSelectedFast(),
             theme = getThemeFast(),
             trackingStartMillis = fastPrefs.getLong(KEY_TRACKING_START.name, 0L),
         )
@@ -167,6 +201,7 @@ class PreferencesStore(private val context: Context) {
         private val KEY_CALC_METHOD = stringPreferencesKey("calc_method")
         private val KEY_ASR_METHOD = stringPreferencesKey("asr_method")
         private val KEY_LANGUAGE = stringPreferencesKey("language")
+        private val KEY_LANGUAGE_SELECTED = booleanPreferencesKey("language_selected")
         private val KEY_THEME = stringPreferencesKey("theme")
         private val KEY_TRACKING_START = longPreferencesKey("tracking_start_millis")
     }

@@ -371,37 +371,20 @@ fun SettingsScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text(stringResource(R.string.settings_language_title)) },
             text = {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    AppLanguage.entries.forEach { language ->
-                        val label = if (language == AppLanguage.SYSTEM) {
-                            stringResource(R.string.language_system)
-                        } else {
-                            language.nativeLabel
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    onSelectLanguage(language)
-                                    showLanguageDialog = false
-                                }
-                                .padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(
-                                selected = state.settings.language == language,
-                                colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary),
-                                onClick = {
-                                    onSelectLanguage(language)
-                                    showLanguageDialog = false
-                                },
-                            )
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(start = 8.dp),
-                            )
-                        }
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AppLanguage.selectableLanguages.forEach { language ->
+                        LanguageOptionRow(
+                            language = language,
+                            selected = state.settings.language == language,
+                            testTag = "settings_language_option_${language.code}",
+                            onClick = {
+                                onSelectLanguage(language)
+                                showLanguageDialog = false
+                            },
+                        )
                     }
                 }
             },

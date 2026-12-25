@@ -47,6 +47,7 @@ data class MainUiState(
     val searchQuery: String = "",
     val isRefreshingLocation: Boolean = false,
     val isLoadingApps: Boolean = false,
+    val showLanguagePicker: Boolean = false,
     val showSetupGuide: Boolean = false,
     val nowMillis: Long = System.currentTimeMillis(),
     val timeZoneId: String = TimeZone.getDefault().id,
@@ -82,6 +83,9 @@ class SalahLockViewModel(application: Application) : AndroidViewModel(applicatio
             }.collect { (settings, blockedPkgs, recentLogs, todayLogs) ->
                 withContext(Dispatchers.IO) {
                     repository.prefs.saveBlockedPackagesFast(blockedPkgs)
+                    if (settings.languageSelected && !repository.prefs.getLanguageSelectedFast()) {
+                        repository.prefs.syncLanguageSelectedFast(true)
+                    }
                 }
                 val now = System.currentTimeMillis()
                 val (schedule, pending, nextStart) = computeScheduleBundle(
@@ -105,6 +109,7 @@ class SalahLockViewModel(application: Application) : AndroidViewModel(applicatio
                         installedApps = currentApps,
                         blockedCount = blockedPkgs.size,
                         recentLogs = recentLogs,
+                        showLanguagePicker = if (!prev.loaded) !settings.languageSelected else prev.showLanguagePicker,
                         showSetupGuide = if (!prev.loaded) !settings.onboardingCompleted else prev.showSetupGuide,
                         nowMillis = now,
                         timeZoneId = TimeZone.getDefault().id,
@@ -328,7 +333,13 @@ class SalahLockViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun setLanguage(language: AppLanguage, onReadyToRecreate: () -> Unit) {
         viewModelScope.launch {
-            repository.prefs.setLanguage(language)
+            repository.prefs.setLanguage(language, markSelected = true)
+            _uiState.update { prev ->
+                prev.copy(
+                    settings = prev.settings.copy(language = language, languageSelected = true),
+                    showLanguagePicker = false,
+                )
+            }
             PrayerMonitorService.startOrRefresh(appContext)
             onReadyToRecreate()
         }
