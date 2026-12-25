@@ -30,14 +30,14 @@ fun buildAppTypography(isArabicScript: Boolean): Typography {
             fontWeight = FontWeight.Bold,
             fontSize = 40.sp,
             lineHeight = 48.sp,
-            letterSpacing = (-0.5).sp
+            letterSpacing = if (isArabicScript) 0.sp else (-0.5).sp
         ),
         headlineLarge = TextStyle(
             fontFamily = family,
             fontWeight = FontWeight.Bold,
             fontSize = 30.sp,
             lineHeight = 38.sp,
-            letterSpacing = (-0.25).sp
+            letterSpacing = if (isArabicScript) 0.sp else (-0.25).sp
         ),
         headlineMedium = TextStyle(
             fontFamily = family,

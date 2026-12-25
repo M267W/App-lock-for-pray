@@ -126,7 +126,7 @@ jobs:
         if: env.PUBLISH_WEBSITE_APK == 'true' && github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/')
         run: |
           SHORT_SHA="$(git rev-parse --short HEAD)"
-          BUILD_TAG="1.8-r${GITHUB_RUN_NUMBER}-${SHORT_SHA}"
+          BUILD_TAG="1.9-r${GITHUB_RUN_NUMBER}-${SHORT_SHA}"
           if [ -f docs/index.html ]; then
             sed -i -E "s|href=\"SalahLock\.apk(\?[^\"]*)?\"|href=\"SalahLock.apk?v=${BUILD_TAG}\"|g" docs/index.html
           fi

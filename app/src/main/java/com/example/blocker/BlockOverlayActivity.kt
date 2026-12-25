@@ -54,6 +54,7 @@ import com.example.data.PendingPrayerState
 import com.example.data.PreferencesStore
 import com.example.data.SalahLockRepository
 import com.example.service.PrayerMonitorService
+import com.example.ui.theme.ArabicFontFamily
 import com.example.ui.theme.LocalSalahThemeExtras
 import com.example.ui.theme.SalahLockTheme
 import kotlinx.coroutines.Dispatchers
@@ -319,11 +320,16 @@ fun BlockConfirmationContent(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                val isArabicPrayerName = prayerName.any { ch ->
+                    ch in '\u0600'..'\u06FF' || ch in '\u0750'..'\u077F' || ch in '\u08A0'..'\u08FF'
+                }
                 Text(
                     text = prayerName,
                     style = MaterialTheme.typography.displayLarge.copy(
                         fontSize = 38.sp,
                         fontWeight = FontWeight.Bold,
+                        fontFamily = if (isArabicPrayerName) ArabicFontFamily else MaterialTheme.typography.displayLarge.fontFamily,
+                        letterSpacing = if (isArabicPrayerName) 0.sp else MaterialTheme.typography.displayLarge.letterSpacing,
                     ),
                     color = extras.primaryDeep,
                     textAlign = TextAlign.Center,
