@@ -220,11 +220,13 @@ class PrayerMonitorService : Service() {
                     val blocked = repository.prefs.getBlockedPackagesFast()
                     val isBlockedApp = !isProtected && (fgPkg in blocked)
 
+                    val isHome = AppBlockerAccessibilityService.isHomePackage(applicationContext, fgPkg)
                     if (isBlockedApp) {
                         AppBlockerAccessibilityService.evictForegroundIfBlocked(applicationContext, pending)
-                    } else if (now >= AppBlockerAccessibilityService.evictionGraceUntilMs) {
-                        // Hide ONLY after the real home screen or a non-blocked app is in foreground
-                        // (and never during our own eviction transition to Home).
+                    } else if (!isHome || (!AppBlockerAccessibilityService.isEvictionActive && now >= AppBlockerAccessibilityService.evictionGraceUntilMs)) {
+                        // Hide immediately for any non-blocked, non-home app (e.g., Phone/Dialer or incoming call),
+                        // or for Home when not holding our own eviction overlay.
+                        AppBlockerAccessibilityService.clearEvictionGrace()
                         if (overlayController.isShowing()) {
                             overlayController.hide()
                         }

@@ -167,8 +167,9 @@ class OverlayController(private val context: Context) {
     fun isShowing(): Boolean = visibleRequested || overlayView != null
 
     private fun goToHome() {
-        // Clear any eviction grace so the Home transition cleanly hides the blocking screen.
+        // Clear eviction state, hide the overlay immediately, and send the user to the real Home screen.
         AppBlockerAccessibilityService.clearEvictionGrace()
+        hide()
         val homeIntent = Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_HOME)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -192,6 +193,7 @@ class OverlayController(private val context: Context) {
             PixelFormat.OPAQUE,
         ).apply {
             gravity = Gravity.CENTER
+            windowAnimations = 0
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
