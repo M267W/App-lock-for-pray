@@ -13,6 +13,7 @@ import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -257,16 +258,53 @@ class OverlayController(private val context: Context) {
             }
 
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-                // Disable Back button completely; consume event and do nothing.
-                if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+                // Disable Back button and all app/navigation/system shortcut keys reaching this overlay.
+                // Only on-screen taps on "Go to Home" and "I swear I prayed" are allowed.
+                if (event.isMetaPressed || event.isCtrlPressed || event.isAltPressed) {
                     return true
                 }
+                when (event.keyCode) {
+                    KeyEvent.KEYCODE_BACK,
+                    KeyEvent.KEYCODE_ESCAPE,
+                    KeyEvent.KEYCODE_MENU,
+                    KeyEvent.KEYCODE_SEARCH,
+                    KeyEvent.KEYCODE_APP_SWITCH,
+                    KeyEvent.KEYCODE_ALL_APPS,
+                    KeyEvent.KEYCODE_ASSIST,
+                    KeyEvent.KEYCODE_VOICE_ASSIST,
+                    KeyEvent.KEYCODE_SETTINGS,
+                    KeyEvent.KEYCODE_NOTIFICATION,
+                    KeyEvent.KEYCODE_EXPLORER,
+                    KeyEvent.KEYCODE_ENVELOPE,
+                    KeyEvent.KEYCODE_CAMERA,
+                    KeyEvent.KEYCODE_CONTACTS,
+                    KeyEvent.KEYCODE_CALENDAR,
+                    KeyEvent.KEYCODE_CALCULATOR,
+                    KeyEvent.KEYCODE_MUSIC,
+                    KeyEvent.KEYCODE_BOOKMARK,
+                    KeyEvent.KEYCODE_SYM,
+                    KeyEvent.KEYCODE_TAB,
+                    -> return true
+                }
                 return super.dispatchKeyEvent(event)
+            }
+
+            override fun onTouchEvent(event: MotionEvent?): Boolean {
+                // Consume all background touches so nothing reaches the blocked app behind the overlay.
+                return true
+            }
+
+            override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+                super.onWindowFocusChanged(hasWindowFocus)
+                if (hasWindowFocus) {
+                    requestFocus()
+                }
             }
         }.apply {
             contentDescription = OVERLAY_TAG
             layoutDirection = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             background = rootBg
+            isClickable = true
             isFocusable = true
             isFocusableInTouchMode = true
             requestFocus()
