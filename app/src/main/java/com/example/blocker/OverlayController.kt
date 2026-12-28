@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -15,6 +16,8 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
@@ -190,6 +193,7 @@ class OverlayController(private val context: Context) {
             WindowManager.LayoutParams.MATCH_PARENT,
             type,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_FULLSCREEN or
                 WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
             PixelFormat.OPAQUE,
         ).apply {
@@ -232,6 +236,8 @@ class OverlayController(private val context: Context) {
 
             override fun onAttachedToWindow() {
                 super.onAttachedToWindow()
+                applyImmersiveSystemBars(this)
+                updateEdgeGestureExclusions(this)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     val dispatcher = findOnBackInvokedDispatcher() ?: return
                     // Disable Back gesture completely; only "Go to Home" or "I swear I prayed" exits.
@@ -244,6 +250,12 @@ class OverlayController(private val context: Context) {
                         )
                     }
                 }
+                post { requestFocus() }
+            }
+
+            override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+                super.onSizeChanged(w, h, oldw, oldh)
+                updateEdgeGestureExclusions(this)
             }
 
             override fun onDetachedFromWindow() {
@@ -258,13 +270,14 @@ class OverlayController(private val context: Context) {
             }
 
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-                // Disable Back button and all app/navigation/system shortcut keys reaching this overlay.
+                // Disable Back, Home, Recents, and all app/navigation/system shortcut keys reaching this overlay.
                 // Only on-screen taps on "Go to Home" and "I swear I prayed" are allowed.
                 if (event.isMetaPressed || event.isCtrlPressed || event.isAltPressed) {
                     return true
                 }
                 when (event.keyCode) {
                     KeyEvent.KEYCODE_BACK,
+                    KeyEvent.KEYCODE_HOME,
                     KeyEvent.KEYCODE_ESCAPE,
                     KeyEvent.KEYCODE_MENU,
                     KeyEvent.KEYCODE_SEARCH,
@@ -297,6 +310,8 @@ class OverlayController(private val context: Context) {
             override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
                 super.onWindowFocusChanged(hasWindowFocus)
                 if (hasWindowFocus) {
+                    applyImmersiveSystemBars(this)
+                    updateEdgeGestureExclusions(this)
                     requestFocus()
                 }
             }
@@ -448,6 +463,46 @@ class OverlayController(private val context: Context) {
         promptView?.text = localized.getString(R.string.overlay_swear_prompt)
         confirmButton?.text = localized.getString(R.string.overlay_swear_button)
         homeButton?.text = localized.getString(R.string.overlay_go_home)
+    }
+
+    private fun applyImmersiveSystemBars(view: View) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching {
+                view.windowInsetsController?.apply {
+                    systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    hide(WindowInsets.Type.systemBars())
+                }
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            view.systemUiVisibility = (
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                )
+        }
+    }
+
+    private fun updateEdgeGestureExclusions(view: View) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val w = view.width
+            val h = view.height
+            if (w <= 0 || h <= 0) return
+            // Android allows up to 200dp of vertical exclusion per side edge to suppress Back swipes.
+            val edgeWidth = dp(48).coerceAtMost(w / 4)
+            val maxBand = dp(200).coerceAtMost(h)
+            val top = ((h - maxBand) / 2).coerceAtLeast(0)
+            val bottom = (top + maxBand).coerceAtMost(h)
+            runCatching {
+                view.systemGestureExclusionRects = listOf(
+                    Rect(0, top, edgeWidth, bottom),
+                    Rect((w - edgeWidth).coerceAtLeast(0), top, w, bottom),
+                )
+            }
+        }
     }
 
     private fun dp(value: Int): Int = TypedValue.applyDimension(

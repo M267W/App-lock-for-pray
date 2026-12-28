@@ -97,6 +97,25 @@ object SystemSafetyFilter {
         return protectedKeywords.any { lower.contains(it) }
     }
 
+    fun isCallOrEmergency(packageName: String, context: Context): Boolean {
+        if (packageName.isBlank()) return false
+        val lower = packageName.lowercase()
+        if (lower.contains("dialer") ||
+            lower.contains("incall") ||
+            lower.contains("telecom") ||
+            lower.contains("telephony") ||
+            lower.contains("emergency") ||
+            lower.contains("sos") ||
+            lower.contains("cellbroadcast") ||
+            lower.contains("safetyhub")
+        ) {
+            return true
+        }
+        val telecom = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        val defaultDialer = runCatching { telecom?.defaultDialerPackage }.getOrNull()
+        return defaultDialer != null && packageName == defaultDialer
+    }
+
     fun loadBlockableApps(context: Context, currentlyBlocked: Set<String>): List<InstalledAppItem> {
         val pm = context.packageManager
         val protectedSet = getProtectedPackages(context)

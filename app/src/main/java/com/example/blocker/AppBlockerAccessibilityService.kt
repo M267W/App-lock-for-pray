@@ -136,7 +136,20 @@ class AppBlockerAccessibilityService : AccessibilityService() {
         if (isBlockedApp) {
             evictAndShowBlockingScreen(pending)
         } else {
-            // Non-blocked app, Phone/Dialer, Settings, incoming call, emergency app, or Home screen.
+            // Always hide immediately for incoming calls / dialer / emergency apps.
+            if (SystemSafetyFilter.isCallOrEmergency(pkg, applicationContext)) {
+                clearEvictionGrace()
+                if (overlayController.isShowing()) {
+                    overlayController.hide()
+                }
+                return
+            }
+            // While the overlay lock is active, do NOT let Home button/gesture, Recent Apps
+            // button/gesture, or any shortcut exit or dismiss the overlay. Only tapping
+            // "Go to Home" or "I swear I prayed" inside the overlay exits it.
+            if (isEvictionActive && overlayController.isShowing()) {
+                return
+            }
             val isHomeLauncher = pkg in homePackages || pkg.contains("launcher", ignoreCase = true)
             if (isHomeLauncher && now < evictionGraceUntilMs) {
                 return
@@ -153,9 +166,10 @@ class AppBlockerAccessibilityService : AccessibilityService() {
             overlayController = OverlayController.getInstance(applicationContext)
         }
         // 1. Show the single opaque overlay directly on top of the blocked app (keeps app running behind it).
+        // Mark lock active so Home/Recents swipes or buttons cannot dismiss this overlay.
         val overlayShown = overlayController.show(pending)
         if (overlayShown) {
-            isEvictionActive = false
+            isEvictionActive = true
             evictionGraceUntilMs = 0L
             return
         }
@@ -326,7 +340,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
 
             val overlay = OverlayController.getInstance(appCtx)
             if (overlay.show(pending)) {
-                isEvictionActive = false
+                isEvictionActive = true
                 evictionGraceUntilMs = 0L
                 return
             }
